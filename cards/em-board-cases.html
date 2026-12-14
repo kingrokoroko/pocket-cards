@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<link rel="manifest" href="../app.webmanifest">
+<meta name="theme-color" content="#0e7c86" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10141b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>救急科専門医 ― 症例・手技の登録要件</title>
+<style>
+  :root {
+    --bg: #eef1f5;
+    --surface: #ffffff;
+    --surface-2: #f5f7fa;
+    --ink: #1a2230;
+    --ink-2: #45526a;
+    --ink-3: #6b7890;
+    --line: #dde3ec;
+    --line-strong: #c6cfdd;
+    --accent: #0e7c86;
+    --accent-soft: #d9edef;
+    --mild: #2f8f5b;
+    --mild-soft: #e3f3ea;
+    --mod: #b9791a;
+    --mod-soft: #f6ecd8;
+    --sev: #c0392b;
+    --sev-soft: #f7e2df;
+    --warn-bg: #fdf3e5;
+    --warn-line: #e7c48a;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(20,30,50,.05), 0 4px 16px rgba(20,30,50,.05);
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+    --sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10141b; --surface: #191f29; --surface-2: #1f2732;
+      --ink: #e7ecf3; --ink-2: #aeb9ca; --ink-3: #7d8aa0;
+      --line: #2a323f; --line-strong: #38424f;
+      --accent: #3fb3bd; --accent-soft: #123037;
+      --mild: #56c188; --mild-soft: #16311f;
+      --mod: #e0a94a; --mod-soft: #33290f;
+      --sev: #e8776a; --sev-soft: #38191a;
+      --warn-bg: #2c220f; --warn-line: #6b5121;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10141b; --surface: #191f29; --surface-2: #1f2732;
+    --ink: #e7ecf3; --ink-2: #aeb9ca; --ink-3: #7d8aa0;
+    --line: #2a323f; --line-strong: #38424f;
+    --accent: #3fb3bd; --accent-soft: #123037;
+    --mild: #56c188; --mild-soft: #16311f;
+    --mod: #e0a94a; --mod-soft: #33290f;
+    --sev: #e8776a; --sev-soft: #38191a;
+    --warn-bg: #2c220f; --warn-line: #6b5121;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f5; --surface: #ffffff; --surface-2: #f5f7fa;
+    --ink: #1a2230; --ink-2: #45526a; --ink-3: #6b7890;
+    --line: #dde3ec; --line-strong: #c6cfdd;
+    --accent: #0e7c86; --accent-soft: #d9edef;
+    --mild: #2f8f5b; --mild-soft: #e3f3ea;
+    --mod: #b9791a; --mod-soft: #f6ecd8;
+    --sev: #c0392b; --sev-soft: #f7e2df;
+    --warn-bg: #fdf3e5; --warn-line: #e7c48a;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .wrap {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    padding: clamp(14px, 3vw, 34px);
+    max-width: 940px;
+    margin: 0 auto;
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  header.card-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px;
+    border-bottom: 2px solid var(--ink); padding-bottom: 14px; margin-bottom: 6px;
+  }
+  .eyebrow {
+    font-size: .72rem; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700;
+  }
+  h1 { font-size: clamp(1.35rem, 4vw, 1.95rem); margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+  .subtitle { color: var(--ink-3); font-size: .82rem; width: 100%; margin-top: 2px; }
+
+  .lede {
+    background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    border-radius: var(--radius); padding: 13px 16px; margin: 18px 0 24px;
+    font-size: .92rem; color: var(--ink-2); box-shadow: var(--shadow);
+  }
+  .lede strong { color: var(--ink); }
+
+  section { margin: 26px 0; }
+  .sec-title {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 12px;
+    font-size: 1.06rem; letter-spacing: -.005em;
+  }
+  .sec-num {
+    flex: none; width: 26px; height: 26px; border-radius: 7px;
+    display: grid; place-items: center; font-size: .82rem; font-weight: 700;
+    background: var(--accent); color: #fff;
+  }
+  @media (prefers-color-scheme: dark) { .sec-num { color: #08171a; } }
+  :root[data-theme="dark"] .sec-num { color: #08171a; }
+  :root[data-theme="light"] .sec-num { color: #fff; }
+  .sec-note { font-size: .78rem; color: var(--ink-3); font-weight: 400; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+  }
+  .card + .card { margin-top: 12px; }
+  .pad { padding: 15px 17px; }
+
+  ul.clean { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  ul.clean li { position: relative; padding-left: 20px; font-size: .89rem; color: var(--ink-2); }
+  ul.clean li::before {
+    content: ""; position: absolute; left: 4px; top: .62em; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--accent);
+  }
+  ul.clean li strong { color: var(--ink); font-weight: 600; }
+
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 560px; }
+  table.narrow { min-width: 380px; }
+  thead th {
+    text-align: left; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--ink-3); font-weight: 700; padding: 10px 13px; border-bottom: 1px solid var(--line-strong);
+    background: var(--surface-2);
+  }
+  tbody td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody td:first-child { color: var(--ink); font-weight: 600; }
+  td .dose { font-family: var(--mono); font-size: .82rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  tbody tr.hl td { background: var(--accent-soft); }
+  tbody tr.hl td, tbody tr.hl td:first-child { color: var(--ink); }
+  tbody tr.total td { background: var(--surface-2); font-weight: 700; color: var(--ink); }
+  .num-col { text-align: right; white-space: nowrap; }
+  thead th.num-col { text-align: right; }
+
+  .pill {
+    display: inline-block; font-size: .67rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    letter-spacing: .02em; white-space: nowrap;
+  }
+  .pill.go { background: var(--mild-soft); color: var(--mild); }
+  .pill.mid { background: var(--accent-soft); color: var(--accent); }
+  .pill.care { background: var(--mod-soft); color: var(--mod); }
+  .pill.stop { background: var(--sev-soft); color: var(--sev); }
+
+  .callout {
+    display: flex; gap: 11px; align-items: flex-start;
+    background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: var(--radius);
+    padding: 12px 15px; font-size: .86rem; color: var(--ink-2);
+  }
+  .callout + .callout { margin-top: 10px; }
+  .card + .callout, .figure + .callout, .callout + .card, .callout + .figure { margin-top: 12px; }
+  .callout .mk { flex: none; font-weight: 800; color: var(--mod); font-size: .95rem; }
+  .callout strong { color: var(--ink); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 700px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+  .stat {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 13px 15px;
+  }
+  .stat .lab { font-size: .74rem; color: var(--ink-3); font-weight: 700; letter-spacing: .04em; }
+  .stat .num { font-size: 1.32rem; font-weight: 700; color: var(--ink); margin: 3px 0 4px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .stat .sub { font-size: .77rem; color: var(--ink-3); line-height: 1.55; }
+  .stat .sub b { color: var(--ink-2); }
+
+  .figure {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 14px 16px 12px;
+  }
+  .figure + .figure, .card + .figure, .figure + .card { margin-top: 12px; }
+  .figure svg { width: 100%; height: auto; display: block; }
+  .figure svg text { font-family: var(--sans); }
+  .fig-cap { font-size: .78rem; color: var(--ink-3); margin: 10px 0 0; line-height: 1.65; }
+  .fig-cap b { color: var(--ink-2); }
+
+  .mini-h { font-size: .8rem; font-weight: 700; color: var(--ink); margin: 0 0 9px; letter-spacing: .01em; }
+  .mini-h .tag {
+    font-size: .64rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-left: 6px;
+    background: var(--accent-soft); color: var(--accent); letter-spacing: .04em;
+  }
+
+  .chk { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .chk li {
+    display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; align-items: baseline;
+    font-size: .88rem; color: var(--ink-2);
+    padding: 8px 11px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px;
+  }
+  .chk li .n { font-size: .72rem; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .chk li .t { color: var(--ink); font-weight: 600; }
+  .chk li .c { font-family: var(--mono); font-size: .76rem; color: var(--accent); font-weight: 700; white-space: nowrap; }
+
+  .evidence {
+    margin-top: 30px; border-top: 1px dashed var(--line-strong); padding-top: 16px;
+    font-size: .81rem; color: var(--ink-3);
+  }
+  .evidence h3 { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 8px; }
+  .evidence p { margin: 7px 0; }
+  .evidence b { color: var(--ink-2); }
+
+  footer { margin-top: 22px; font-size: .74rem; color: var(--ink-3); text-align: center; line-height: 1.7; }
+
+  @media print {
+    .wrap { max-width: none; padding: 0; }
+    .card, .callout, .figure, .stat { box-shadow: none; }
+    section { break-inside: avoid; }
+  }
+</style>
+
+<style>
+  /* ポケットカード系は --surface / 臨床アプリ系は --panel を持つ。両方に効くよう連鎖させる */
+  .pc-backbar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:8px;
+    padding:10px 14px;margin:0 0 4px;
+    background:var(--surface,var(--panel,#fff));border-bottom:1px solid var(--line,#dde3ec);
+    color:var(--accent,#0e7c86);font:600 14px/1.2 var(--sans,system-ui);
+    text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .pc-backbar:active{background:var(--surface-2,var(--panel2,#f5f7fa))}
+  .pc-backbar svg{flex:none}
+  @supports (padding-top: env(safe-area-inset-top)){
+    .pc-backbar{padding-top:calc(10px + env(safe-area-inset-top))}
+  }
+</style>
+</head>
+<body>
+<a class="pc-backbar" href="../index.html">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M15 18l-6-6 6-6"/>
+  </svg>ポケットカード一覧
+</a>
+
+
+<div class="wrap">
+  <header class="card-head">
+    <span class="eyebrow">専門医・研修 ポケットカード</span>
+    <h1>救急科専門医 ― 症例・手技の登録要件</h1>
+    <div class="subtitle">日本救急医学会 救急科専門研修管理システム ／ 2027年度申請用の資料に基づく ／ 作成 2026-12-14</div>
+  </header>
+
+  <p class="lede">
+    必要経験症例は <strong>計171例</strong>。内訳は <strong>症候(A) 50 ＋ 病態(B) 46 ＋ 手技(C) 75</strong>。
+    疾病領域ごとの必要数という形ではなく、<strong>項目群ごとの合計</strong>と
+    <strong>「1項目あたり上限3例」</strong>で規定されている。
+    手技のうち <strong>Ca 15項目は全項目を術者として3例ずつ（＝45例固定、取りこぼし不可）</strong>、
+    <strong>Cb 20項目は術者でも助手でもよく合計30例</strong>。
+    この171例体系は<strong>2022年申請から2027年度申請まで変更がない</strong>。
+  </p>
+
+  <!-- 1 -->
+  <section>
+    <h2 class="sec-title"><span class="sec-num">1</span>全体像 <span class="sec-note">合計 171例</span></h2>
+
+    <div class="grid3">
+      <div class="stat">
+        <div class="lab">A 症候</div>
+        <div class="num tnum">50 例</div>
+        <div class="sub">心停止15＋ショック5＋症候30。<b>主治医として担当</b>した症例。日付は<b>初療日または入院日</b>。</div>
+      </div>
+      <div class="stat">
+        <div class="lab">B 病態</div>
+        <div class="num tnum">46 例</div>
+        <div class="sub">集中治療20＋外因性20＋他科連携6。<b>主治医として担当</b>した症例。</div>
+      </div>
+      <div class="stat">
+        <div class="lab">C 手技</div>
+        <div class="num tnum">75 例</div>
+        <div class="sub">必修45（術者）＋選択30（術者または助手）。日付は<b>手技の施行日</b>。</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>区分</th><th>項目群</th><th class="num-col">必要数</th><th>立場</th><th>扱い</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Aa</td><td>心停止（3項目）</td><td class="num-col"><span class="dose">3項目×5 = 15</span></td><td>主治医</td><td><span class="pill stop">全項目必須</span></td></tr>
+            <tr><td>Ab</td><td>ショック</td><td class="num-col"><span class="dose">5</span></td><td>主治医</td><td><span class="pill stop">必須</span></td></tr>
+            <tr><td>Ac</td><td>症候（21項目から選択）</td><td class="num-col"><span class="dose">30 以上</span></td><td>主治医</td><td><span class="pill mid">各3例まで</span></td></tr>
+            <tr><td>Ba</td><td>重症病態の集中治療管理（10項目から）</td><td class="num-col"><span class="dose">20 以上</span></td><td>主治医</td><td><span class="pill mid">各3例まで</span></td></tr>
+            <tr><td>Bb</td><td>外因性救急疾患（14項目から）</td><td class="num-col"><span class="dose">20 以上</span></td><td>主治医</td><td><span class="pill mid">各3例まで</span></td></tr>
+            <tr><td>Bc</td><td>専門領域との連携（6項目）</td><td class="num-col"><span class="dose">6 以上</span></td><td>主治医</td><td><span class="pill mid">各3例まで</span></td></tr>
+            <tr class="hl"><td>Ca</td><td>手技 必修（15項目）</td><td class="num-col"><span class="dose">15項目×3 = 45</span></td><td><b>術者</b></td><td><span class="pill stop">全項目必須</span></td></tr>
+            <tr class="hl"><td>Cb</td><td>手技 選択（20項目から）</td><td class="num-col"><span class="dose">30 以上</span></td><td>術者 or 助手</td><td><span class="pill mid">各3例まで</span></td></tr>
+            <tr class="total"><td>計</td><td>—</td><td class="num-col"><span class="dose">171</span></td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="mk">！</span>
+      <div><strong>Ca は「上限3例」ではなく「3例ずつ必要」</strong>。15項目のどれか1つでも3例に届かないと要件を満たさない。
+      一方 <strong>Cb は合計30例で、各項目の上限が3例</strong>なので、<strong>最低でも10項目に手をつける</strong>必要がある（3例×10項目＝30）。</div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <h2 class="sec-title"><span class="sec-num">2</span>Ca 必修手技 15項目 <span class="sec-note">術者として 各3例／計45例</span></h2>
+
+    <div class="card">
+      <div class="pad">
+        <ul class="chk">
+          <li><span class="n">01</span><span class="t">緊急気管挿管</span><span class="c">×3</span></li>
+          <li><span class="n">02</span><span class="t">電気ショック（同期・非同期）</span><span class="c">×3</span></li>
+          <li><span class="n">03</span><span class="t">胸腔ドレナージ</span><span class="c">×3</span></li>
+          <li><span class="n">04</span><span class="t">中心静脈カテーテル挿入</span><span class="c">×3</span></li>
+          <li><span class="n">05</span><span class="t">動脈カニュレーション（観血的動脈圧測定）</span><span class="c">×3</span></li>
+          <li><span class="n">06</span><span class="t">緊急超音波検査（FAST を含む）</span><span class="c">×3</span></li>
+          <li><span class="n">07</span><span class="t">胃管の挿入と胃洗浄</span><span class="c">×3</span></li>
+          <li><span class="n">08</span><span class="t">腰椎穿刺</span><span class="c">×3</span></li>
+          <li><span class="n">09</span><span class="t">創傷処置（汚染創）</span><span class="c">×3</span></li>
+          <li><span class="n">10</span><span class="t">簡単な骨折の整復と固定</span><span class="c">×3</span></li>
+          <li><span class="n">11</span><span class="t">緊急気管支鏡検査</span><span class="c">×3</span></li>
+          <li><span class="n">12</span><span class="t">人工呼吸器による呼吸管理</span><span class="c">×3</span></li>
+          <li><span class="n">13</span><span class="t">緊急血液浄化法</span><span class="c">×3</span></li>
+          <li><span class="n">14</span><span class="t">重症患者の栄養評価と栄養管理</span><span class="c">×3</span></li>
+          <li><span class="n">15</span><span class="t">重症患者の鎮痛・鎮静管理</span><span class="c">×3</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="mk">！</span>
+      <div><strong>律速になりやすいのは 11 緊急気管支鏡</strong>。他14項目は日常業務で埋まるが、これだけは意識して術者で入らないと3例に届かない。
+      14 栄養管理・15 鎮痛鎮静は「手技」の語感と違い<strong>管理そのものが1例</strong>なので、ICU担当時に取りこぼさない。</div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <h2 class="sec-title"><span class="sec-num">3</span>Cb 選択手技 20項目 <span class="sec-note">術者または助手／各3例まで／合計30例以上</span></h2>
+
+    <div class="card">
+      <div class="pad">
+        <div class="grid2">
+          <div>
+            <p class="mini-h">気道・循環</p>
+            <ul class="chk">
+              <li><span class="n">01</span><span class="t">気管切開</span><span class="c">≤3</span></li>
+              <li><span class="n">02</span><span class="t">輪状甲状間膜穿刺・切開</span><span class="c">≤3</span></li>
+              <li><span class="n">03</span><span class="t">緊急経静脈的一時ペーシング</span><span class="c">≤3</span></li>
+              <li><span class="n">04</span><span class="t">心嚢穿刺・心嚢開窓術</span><span class="c">≤3</span></li>
+              <li><span class="n">05</span><span class="t">開胸式心マッサージ（蘇生的開胸術）</span><span class="c">≤3</span></li>
+              <li><span class="n">06</span><span class="t">肺動脈カテーテル挿入</span><span class="c">≤3</span></li>
+              <li><span class="n">07</span><span class="t">IABP 導入・管理</span><span class="c">≤3</span></li>
+              <li><span class="n">08</span><span class="t">PCPS（VA-ECMO）導入・管理</span><span class="c">≤3</span></li>
+              <li><span class="n">09</span><span class="t">大動脈遮断用バルーン（REBOA）挿入</span><span class="c">≤3</span></li>
+              <li><span class="n">10</span><span class="t">緊急 IVR</span><span class="c">≤3</span></li>
+            </ul>
+          </div>
+          <div>
+            <p class="mini-h">消化管・腹部・モニタリング・その他</p>
+            <ul class="chk">
+              <li><span class="n">11</span><span class="t">消化管内視鏡による検査と処置</span><span class="c">≤3</span></li>
+              <li><span class="n">12</span><span class="t">イレウス管挿入</span><span class="c">≤3</span></li>
+              <li><span class="n">13</span><span class="t">SB チューブ挿入・管理</span><span class="c">≤3</span></li>
+              <li><span class="n">14</span><span class="t">腹腔穿刺・腹腔洗浄</span><span class="c">≤3</span></li>
+              <li><span class="n">15</span><span class="t">ICP モニタ挿入</span><span class="c">≤3</span></li>
+              <li><span class="n">16</span><span class="t">腹腔（膀胱）内圧測定</span><span class="c">≤3</span></li>
+              <li><span class="n">17</span><span class="t">筋区画内圧測定</span><span class="c">≤3</span></li>
+              <li><span class="n">18</span><span class="t">減張切開</span><span class="c">≤3</span></li>
+              <li><span class="n">19</span><span class="t">全身麻酔</span><span class="c">≤3</span></li>
+              <li><span class="n">20</span><span class="t">脳死判定</span><span class="c">≤3</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="mk">！</span>
+      <div><strong>助手でよいのはこの20項目だけ</strong>。症例が集まりにくい開胸式心マッサージ・REBOA・脳死判定などは、
+      <strong>助手で入った時点で登録対象になる</strong>ので、その場で記録しておく。一方 <strong>Ca 15項目は助手では1例も数えられない</strong>。</div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <h2 class="sec-title"><span class="sec-num">4</span>症例区分 A・B の中身 <span class="sec-note">いずれも主治医として担当した症例</span></h2>
+
+    <div class="card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>区分</th><th>項目</th><th class="num-col">必要数</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Aa 心停止</td><td>蘇生チームリーダー・メディカルコントロール指示／緊急薬剤投与／心拍再開後の集中治療管理</td><td class="num-col"><span class="dose">各5 = 15</span></td></tr>
+            <tr><td>Ab ショック</td><td>ショック</td><td class="num-col"><span class="dose">5</span></td></tr>
+            <tr><td>Ac 症候<br><span style="font-weight:400;font-size:.78rem;color:var(--ink-3)">21項目</span></td><td>意識障害／失神／めまい／頭痛／痙攣／運動麻痺／胸痛／動悸／高血圧緊急症／呼吸困難／咳・痰・喀血／吐下血／腹痛／悪心嘔吐／下痢／腰背部痛／乏尿・無尿／発熱・高体温／倦怠感／皮疹／精神症候</td><td class="num-col"><span class="dose">計30 以上</span></td></tr>
+            <tr><td>Ba 集中治療<br><span style="font-weight:400;font-size:.78rem;color:var(--ink-3)">10項目</span></td><td>頭蓋内圧亢進／ARDS／急性心不全／急性肝障害・肝不全／AKI／敗血症／多臓器不全／電解質・酸塩基平衡異常／凝固線溶系異常／救急・集中治療領域の感染症</td><td class="num-col"><span class="dose">計20 以上</span></td></tr>
+            <tr><td>Bb 外因性<br><span style="font-weight:400;font-size:.78rem;color:var(--ink-3)">14項目</span></td><td>頭部外傷／脊椎・脊髄損傷／顔面・頸部外傷／胸部外傷／腹部外傷／骨盤外傷／四肢外傷／多発外傷／重症熱傷等／急性中毒／環境障害・溺水／気道・食道異物／刺咬症／アナフィラキシー</td><td class="num-col"><span class="dose">計20 以上</span></td></tr>
+            <tr><td>Bc 他科連携<br><span style="font-weight:400;font-size:.78rem;color:var(--ink-3)">6項目</span></td><td>小児科／精神科／産婦人科／泌尿器科／眼科／耳鼻咽喉科</td><td class="num-col"><span class="dose">計6 以上</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="mk">！</span>
+      <div><strong>「消化器」「代謝・内分泌」といった診療科別の必要症例数は定められていない</strong>。
+      2021年申請まであった「急性疾病／外因性救急」の分類は、<strong>2022年以降この症候・病態分類に置き換わっている</strong>。</div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <h2 class="sec-title"><span class="sec-num">5</span>カウントの落とし穴 <span class="sec-note">ここで数が足りなくなる</span></h2>
+
+    <div class="card">
+      <div class="pad">
+        <ul class="clean">
+          <li><strong>1患者＝1項目</strong>。同じ患者に複数の手技を行っても<strong>登録できるのは1項目だけ</strong>（マニュアルの例＝気管切開と肺動脈カテーテルを併施しても一方のみ）。A・Bも同じで、ショック＋重症熱傷ならどちらか一方。</li>
+          <li><strong>A と B の間でも同一症例は二重登録できない</strong>。1患者は「主たる症候もしくは病態」として1項目のみ。</li>
+          <li><strong>1患者の1手技は専攻医1名のみ</strong>。術者と助手が別々の専攻医でも、登録できるのはどちらか一方。<strong>申請年度をまたいでも同じ</strong>なので、上級専攻医と競合する。</li>
+          <li><strong>プログラム在籍前の症例は全体で最大12例まで</strong>。しかも救急科プログラムの<strong>基幹施設または連携施設として登録されている施設</strong>での経験に限られる。</li>
+          <li><strong>有効期限は二重</strong>。研修修了年の<strong>3月末まで</strong>の経験で、かつ<strong>修了年3/31時点から過去10年以内</strong>。</li>
+          <li><strong>統括責任者が研修スケジュールを登録した期間内の症例しか入力できない</strong>。採用登録とスケジュール登録が先。</li>
+          <li>診療実績として認められるのは、<strong>指導医の確認 → 統括責任者の承認</strong>を経たものだけ。<strong>承認後の削除・変更には学会事務局の操作が必要</strong>になる。</li>
+          <li>登録先は学会の<strong>救急科専門研修管理システム</strong>（e医学会 会員専用ページ内）。<strong>日本専門医機構のシステムとは連動しないので別途入力が要る</strong>。利用には学会入会が必要（研修開始年の12月末まで）。</li>
+          <li><strong>カリキュラム制</strong>は、必要症例はプログラム制と同一だが、<strong>基幹・連携施設のみで完結</strong>させる必要があり、<strong>関連施設の期間・実績は使えない</strong>（指導医不在の関連施設の症例も不可）。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section>
+    <h2 class="sec-title"><span class="sec-num">6</span>症例以外に必要なもの <span class="sec-note">2027年度 システム登録資料</span></h2>
+
+    <div class="card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>項目</th><th>要件</th><th>扱い</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>学会発表</td><td>救急科領域で<b>筆頭演者として1回以上</b>（地方会可・初期研修中の発表も可）</td><td><span class="pill stop">必須</span></td></tr>
+            <tr><td>論文</td><td>ピアレビュー付き救急医学論文<b>1編以上</b>（共著可）。学会が認める<b>外傷登録・心停止登録へ5例以上の登録で代替可</b>（このレジストリ症例は171例と<b>重複してよい</b>）</td><td><span class="pill stop">必須（代替可）</span></td></tr>
+            <tr><td>共通講習</td><td>日本専門医機構認定の<b>医療安全・感染対策・医療倫理 各1回</b>。2027年度版から<b>開催日・氏名・講習名・登録番号</b>の分かる受講証明が必要</td><td><span class="pill stop">必須</span></td></tr>
+            <tr><td>ICLS</td><td><b>1回以上</b>（AHA-ACLS を含む。初期研修中の受講も可）</td><td><span class="pill stop">必須</span></td></tr>
+            <tr><td>JPTEC・JATEC</td><td>マニュアル上<b>「推奨であり必須ではない」</b></td><td><span class="pill mid">推奨</span></td></tr>
+            <tr><td>評価</td><td>年次評価の<b>自己評価の入力</b>＋担当指導医から<b>360度評価のフィードバックを受けた日付</b>の入力</td><td><span class="pill stop">必須</span></td></tr>
+            <tr><td>地域医療</td><td>基幹施設以外の連携・関連施設で<b>3か月以上</b>。地域のメディカルコントロール経験も求められる</td><td><span class="pill care">原則必須</span></td></tr>
+            <tr><td>研修期間</td><td><b>3年</b>。休止は<b>合計6か月まで</b>算入可（留学・妊娠出産育児・病気療養・介護等、要証明書類）。その場合も<b>常勤の通算2.5年以上</b>が必要。診療業務のない大学院期間は算入しない</td><td><span class="pill stop">必須</span></td></tr>
+            <tr><td>病歴要約</td><td>症例サマリーの提出は<b>要件に含まれない</b>（2027年度の提出書類・チェックリストに記載なし）</td><td><span class="pill go">不要</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section>
+    <h2 class="sec-title"><span class="sec-num">7</span>審査とスケジュール <span class="sec-note">2027年度申請／令和8年度試験</span></h2>
+
+    <div class="grid3">
+      <div class="stat">
+        <div class="lab">審査の配点</div>
+        <div class="num tnum">70 / 100</div>
+        <div class="sub">研修プログラム関連10＋診療実績10＋<b>筆記試験80</b>。<b>70点以上で合格</b>。</div>
+      </div>
+      <div class="stat">
+        <div class="lab">申請受付</div>
+        <div class="num tnum">3/1 – 5/31</div>
+        <div class="sub">消印有効・配達記録の残る方法で郵送。<b>実績の対象は修了年3月末まで</b>。</div>
+      </div>
+      <div class="stat">
+        <div class="lab">受験可能期間</div>
+        <div class="num tnum">修了後 5年</div>
+        <div class="sub">5年以内に合格できなければ、<b>再受験には改めて専門研修の修了が必要</b>。</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="table-scroll">
+        <table class="narrow">
+          <thead><tr><th>時期</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td>3月</td><td>研修修了。実績の対象はここまで（3月以降もシステム登録自体は可能）</td></tr>
+            <tr><td>3/1 – 5月末</td><td>申請受付</td></tr>
+            <tr><td>6/1 –</td><td>学会が研修管理システムの登録内容を確認</td></tr>
+            <tr><td>8月</td><td>筆記試験の案内</td></tr>
+            <tr><td>9 – 10月</td><td>筆記試験（令和8年度は 2026/9/12(土) 13:30–16:30、TOC有明）</td></tr>
+            <tr><td>10月</td><td>学会 一次審査結果通知</td></tr>
+            <tr><td>11月</td><td>機構 二次審査結果通知</td></tr>
+            <tr><td>12 – 1月</td><td>認定証発行。<b>翌1/1から認定、有効期間5年</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="mk">！</span>
+      <div>筆記試験の出題は<strong>「原則として診療実績表の内容に準じる」</strong>とされている。参考書は<strong>『救急診療指針（第6版）』</strong>と各種ガイドライン。過去問はe医学会に掲載。
+      手数料は<strong>申請 11,000円／新規認定 44,000円</strong>（いずれも税込）。</div>
+    </div>
+  </section>
+
+  <div class="evidence">
+    <h3>出典と、このカードの限界</h3>
+    <p><b>主要な出典</b>：日本救急医学会「専攻医研修マニュアル v1.03」（kikou_senkoui_manual_v1_03.pdf, p.8–13）／「指導者マニュアル v1.03」（kikou_shidoui_manual_v1_03.pdf, p.12–13）／行動目標 koudoumokuhyo.xlsx（項目一覧と各項目の必要数）／診療実績表（senmoni_2019_4.pdf, 2022年以降の申請より適用）／2027年度システム登録事項（system_registration_2027.pdf, 作成2026-11-10）／新規申請ページ info-20211124.html（審査配点・受付期間・手数料）／令和8年度 筆記試験案内 info-20260216.html／年間スケジュール sen-shinki-schedule.html／カリキュラム制整備基準 training_program_Ver9.5.pdf（2024年6月版）／整備基準2020年版 emergency2020.pdf。いずれも jaam.jp。取得日 2026-12-14。</p>
+    <p><b>年度の扱い</b>：現時点（2026-12）で公開されている最新は<b>2027年度申請用</b>。171例の体系と手技35項目の件数は 2023・2024・2025・2026・2027年度のシステム登録資料がすべて一致しており、<b>件数の増減は確認できなかった</b>。2026→2027年度の変更点は<b>共通講習の受講証明の要件が厳格化</b>した点のみ（2026年度版は「氏名が分かるもの」で足り、2018年3月末までの日本医師会・施設主催講習の受講証明も登録可だった）。v1.02→v1.03 の差は文言整理が中心で、<b>受験可能期間「修了後5年」が新たに明記</b>された。</p>
+    <p><b>未確認の項目</b>：①<b>他科ローテーション中の症例</b>を「主治医」としてカウントできるかの明文規定は確認できず。②指導医の下で実施した手技が Ca の「術者」に含まれるかの明文規定も確認できず（マニュアルは「基本となる手術・処置は術者として実施できること」とのみ記載）。③口頭試問の有無・筆記試験の問題数と形式。④日本専門医機構(jmsb.or.jp)の救急科整備基準PDF本体には到達できず、jaam.jp 掲載の2020年版で代替している。⑤機構側の専攻医登録システムは未確認。⑥更新要件は本カードの範囲外。①②は<b>統括責任者または学会事務局（qq-senmoni@umin.ac.jp）に確認するのが確実</b>。</p>
+    <p><b>表記ゆれ</b>：診療実績表とExcelで項目名が一部異なる（「蘇生的開胸術」「ECMO導入・実施」「緊急ペーシング」など）。同一項目の言い換えと判断したが、<b>入力画面上の実際の表記は要確認</b>。また2022年以降の診療実績表には「救急専従もしくは救急兼任での経験症例のみ記載可」との注記があるが、この「救急兼任」の扱いが2027年度も有効かは v1.03 本文では確認できなかった。</p>
+  </div>
+
+  <footer>
+    救急科専門医 症例・手技登録ポケットカード ／ 作成 2026-12-14<br>
+    要件は改定される。申請前に必ず当該年度の申請要項と研修マニュアルの原本で確認すること。
+  </footer>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  addEventListener('load', function () {
+    navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
