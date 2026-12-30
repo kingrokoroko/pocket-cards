@@ -9,7 +9,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>心エコー3指標 E/A・E/e'・TAPSE ポケットカード</title>
+<title>心エコー4指標 E/A・E/e'・TAPSE・LVOT-VTI ポケットカード</title>
 <style>
   :root {
     --bg: #eef1f5; --surface: #ffffff; --surface-2: #f5f7fa;
@@ -118,8 +118,8 @@
 <div class="wrap">
 
   <header>
-    <h1>心エコー3指標<br>E/A・E/e'・TAPSE</h1>
-    <p class="src">左房圧と右室収縮をベッドサイドで読む ／ ASE 2025 準拠</p>
+    <h1>心エコー4指標<br>E/A・E/e'・TAPSE・LVOT-VTI</h1>
+    <p class="src">左房圧・右室収縮・1回拍出量をベッドサイドで読む</p>
   </header>
 
   <section class="card">
@@ -131,6 +131,8 @@
         <span class="n">8 未満はおおむね正常。8 以上 14 未満は判定不能</span></div>
       <div class="num"><span class="k">TAPSE　右室の長軸方向の収縮</span><span class="v">正常 &gt;17 mm</span>
         <span class="n">右室自由壁の基部1か所の動きで代表させている</span></div>
+      <div class="num"><span class="k">LVOT-VTI　1回拍出量の代用</span><span class="v">健常で約20 cm</span>
+        <span class="n">1回の値より、輸液や薬の前後でどう変わるかを見る</span></div>
     </div>
   </section>
 
@@ -159,7 +161,7 @@
         </g>
         <text x="180" y="311" font-size="19" fill="var(--ink-2)" text-anchor="middle">破線は TAPSE の M モード</text>
       </svg>
-      <figcaption>図1　画面左が右心。3つとも心尖四腔像で取れる</figcaption>
+      <figcaption>図1　画面左が右心。①〜③は心尖四腔像、LVOT-VTI は五腔像で取る（図8）</figcaption>
     </figure>
     <ul>
       <li><b>① E・A</b>　僧帽弁の<b>弁尖の先端</b>。パルスドプラ、サンプル幅 1〜3 mm</li>
@@ -173,7 +175,7 @@
   <section class="card">
     <h2>E/A ― 左室への入り方</h2>
     <h3>意義</h3>
-    <p>E は拡張早期の流入、A は心房収縮による流入。弛緩が悪いと E が下がり、心房が補って A が増える（E/A 低下）。さらに左房圧が上がると、押し込む圧で E が再び高くなる。つまり <b>E/A は悪化の途中で一度「正常」に戻る</b>（偽正常化）。</p>
+    <p>E は拡張早期の流入、A は心房収縮による流入。弛緩が悪いと E が下がり、心房が補って A が増える（E/A 低下）。さらに左房圧が上がると、押し込む圧で E が再び高くなる。<b>E/A は悪化の途中で一度「正常」に戻る</b>（偽正常化）。</p>
     <figure>
       <svg viewBox="0 0 360 214" role="img" aria-label="正常、Grade 1、2、3のE波とA波の形と、e'と左房圧の対応">
         <g stroke="var(--line-strong)" stroke-width="2"><line x1="4" y1="116" x2="356" y2="116"/></g>
@@ -251,7 +253,7 @@
       <tr><td class="k">40–65歳</td><td>6</td><td>8</td></tr>
       <tr><td class="k">&gt;65歳</td><td>6</td><td>7</td></tr>
     </table>
-    <p>単位は cm/s。年齢を問わない簡易値は<b>中隔 ≤6、側壁 ≤7、平均 ≤6.5</b>。2016年版の「中隔 &lt;7、側壁 &lt;10」から変わった。原典は図が「以下」、表が「未満」と不ぞろいなので、境界の値は他の所見と合わせて決める。</p>
+    <p>単位は cm/s。年齢を問わない簡易値は<b>中隔 ≤6、側壁 ≤7、平均 ≤6.5</b>。2016年版の「中隔 &lt;7、側壁 &lt;10」から変わった。原典は図が「以下」、表が「未満」と不ぞろいなので、境界の値では決めつけない。</p>
     <h3>使えないとき</h3>
     <ul>
       <li><b>中等度以上の僧帽弁輪石灰化</b>　弁口が狭まって E が上がり、e' は下がるので、E/e' が見かけ上高くなる。代わりに E/A を見て、&lt;0.8 なら正常、&gt;1.8 なら上昇</li>
@@ -312,11 +314,11 @@
       </svg>
       <figcaption>図5　上昇なら E/A &lt;2 が Grade 2、≥2 が Grade 3</figcaption>
     </figure>
-    <p><b>測っていない項目を「陰性」に数えない。</b>どの追加指標も測れない、または信頼できないときは、正常とせず「判定不能」とする。IVRT は他の3つの代わりに使う位置づけ。安静時に正常でも労作時の息切れがあれば、運動負荷エコーを考える。</p>
+    <p><b>測っていない項目を「陰性」に数えない。</b>どの追加指標も測れない、または信頼できないときは、正常とせず「判定不能」とする。IVRT は他の3つの代わりに使う位置づけ。労作時の息切れがあれば運動負荷エコーを考える。</p>
     <h3>TR と PASP の求め方</h3>
     <div class="calc">PASP ＝ 4 ×（TR 最大速度）² ＋ 右房圧
       <span class="sub">例：TR 3.0 m/s、右房圧 8 mmHg → 36 ＋ 8 ＝ 44 mmHg</span></div>
-    <p>TR は連続波ドプラで複数の断面から探し、最大の値を採る。右房圧は下大静脈の径と呼吸性変動から推定する。<b>肺塞栓・ARDS・慢性肺疾患など肺側の原因で PASP が上がっているときは、図5そのものを使わない。</b>TR が速いのは左房圧のせいとは限らない。</p>
+    <p>TR は複数の断面で探して最大値を採り、右房圧は下大静脈から推定する。<b>肺塞栓・ARDS・慢性肺疾患など肺側の原因で PASP が上がっているときは、図5そのものを使わない。</b>TR が速いのは左房圧のせいとは限らない。</p>
     <p>図5は<b>洞調律用</b>。上の「使えないとき」に挙げた僧帽弁輪石灰化・弁疾患・心膜炎のほか、心移植後と LVAD にも使わない。</p>
     <p><b>心房細動では4項目を数える。</b>E ≥100 cm/s、中隔 E/e' &gt;11、TR &gt;2.8 m/s（または PASP &gt;35）、E波の減速時間 ≤160 ms。3つ以上で上昇、1つ以下で正常。2つなら LARS &lt;18%、肺静脈 S/D &lt;1、BMI &gt;30 のうち2つ以上で上昇とする。</p>
   </section>
@@ -324,9 +326,9 @@
   <section class="card">
     <h2>読み方の実例</h2>
     <h3>例1　78歳、術前評価</h3>
-    <p>E 60、A 85、中隔 e' 5、側壁 e' 7 cm/s、TR 2.3 m/s。E/A 0.7、平均 E/e' 10。異常は e' 低下だけで E/A ≤0.8 なので <b>Grade 1、左房圧は正常</b>。E/e' が「判定不能」の帯でも、流れ図に乗せれば結論が出る。</p>
+    <p>E 60、A 85、中隔 e' 5、側壁 e' 7 cm/s、TR 2.3 m/s。E/A 0.7、平均 E/e' 10。異常は e' 低下だけで E/A ≤0.8 なので <b>Grade 1、左房圧は正常</b>。</p>
     <h3>例2　70歳、呼吸困難で救急搬送</h3>
-    <p>E 100、A 70、中隔 e' 5、側壁 e' 7、TR 3.1。E/A 1.4 は一見正常だが、平均 E/e' 17 で3項目とも異常。<b>左房圧上昇、Grade 2</b>。E/A だけ見ていれば偽正常化を見逃す。</p>
+    <p>E 100、A 70、中隔 e' 5、側壁 e' 7、TR 3.1。E/A 1.4 は一見正常だが、平均 E/e' 17 で3項目とも異常。<b>左房圧上昇、Grade 2</b>。</p>
     <h3>例3　肺塞栓、ショック</h3>
     <p>TAPSE 12 mm、TR 3.5、右房圧 15。PASP は 49＋15 で 64 mmHg、TAPSE/PASP は 0.19。<b>右室は中等度低下で、後負荷に追いついていない</b>。TR が速いのは肺側の原因なので、左房圧上昇と読み違えない（図5は使わない）。</p>
   </section>
@@ -334,7 +336,7 @@
   <section class="card">
     <h2>TAPSE ― 右室の縦の縮み</h2>
     <h3>意義</h3>
-    <p>右室の収縮は長軸方向の短縮が主役なので、三尖弁輪が心尖へ引き寄せられる距離で収縮能を代用する。Mモード1本で済み、再現性がよいのが強み。</p>
+    <p>右室の収縮は長軸方向の短縮が主役なので、三尖弁輪が心尖へ引き寄せられる距離で収縮能を代用する。Mモード1本で済む。</p>
     <h3>求め方</h3>
     <figure>
       <svg viewBox="0 0 360 190" role="img" aria-label="Mモードで三尖弁輪の拡張末期から収縮期ピークまでの垂直距離を測る図">
@@ -363,7 +365,7 @@
       </svg>
       <figcaption>図7　ASE 2025 の区分。境界の値は低い側に入れる（17 mm は軽度低下）</figcaption>
     </figure>
-    <p>低いときは <b>S'（正常 &gt;9.5 cm/s）と FAC（正常 &gt;35%）</b>で裏を取る。FAC は短軸方向の縮みも含むので、TAPSE の弱点を補う。</p>
+    <p>低いときは <b>S'（正常 &gt;9.5 cm/s）と FAC（正常 &gt;35%）</b>で裏を取る。</p>
     <h3>だまされる場面</h3>
     <ul>
       <li><b>人工心肺を使った開心術の後</b>　CABG では合併症がなくても約22から9 mm に下がった。FAC で見る</li>
@@ -371,8 +373,6 @@
       <li><b>角度のずれ・画質不良</b>　過小評価</li>
       <li><b>右室梗塞など局所の異常</b>　1か所の動きは全体を代表しない</li>
     </ul>
-    <h3>心尖像が取れないとき</h3>
-    <p>心窩部像から弁輪の動きを測る方法もあるが、心尖からの TAPSE との一致は研究で割れている。<b>17 mm の基準をそのまま当てはめず</b>、同じ患者での推移を見る参考値にとどめる。経食道の中部食道四腔像も、角度が大きくずれて小さく出るので代用しない。</p>
     <h3>肺塞栓と肺高血圧</h3>
     <ul>
       <li><b>急性肺塞栓</b>　TAPSE &lt;16 mm と RV/LV比 ≥1.0 が予後不良の所見（ESC 2019）</li>
@@ -382,24 +382,82 @@
   </section>
 
   <section class="card">
+    <h2>LVOT-VTI ― 1回拍出量の代用</h2>
+    <h3>意義</h3>
+    <p>左室流出路（LVOT）を血液が1拍で進む距離（cm）。断面積はほぼ一定なので、同じ位置と角度で測れば <b>VTI の変化率 ≒ 1回拍出量の変化率</b>。</p>
+    <h3>求め方</h3>
+    <figure>
+      <svg viewBox="0 0 360 204" role="img" aria-label="基線より下向きのLVOT血流波形。輪郭を囲んだ面積がVTI">
+        <rect x="4" y="4" width="352" height="196" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="2"/>
+        <line x1="12" y1="44" x2="348" y2="44" stroke="var(--ink-3)" stroke-width="2"/>
+        <path d="M40 44 C 56 120, 70 164, 88 164 C 112 164, 132 110, 146 44 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="5" stroke-linejoin="round"/>
+        <line x1="150" y1="30" x2="150" y2="76" stroke="var(--bad)" stroke-width="4"/>
+        <text x="92" y="98" font-size="22" font-weight="700" fill="var(--accent)" text-anchor="middle">VTI</text>
+        <text x="16" y="30" font-size="19" fill="var(--ink-3)">基線</text>
+        <text x="162" y="70" font-size="19" font-weight="700" fill="var(--bad)">閉鎖クリック</text>
+        <text x="162" y="106" font-size="19" fill="var(--ink-2)">濃い帯の輪郭を</text>
+        <text x="162" y="130" font-size="19" fill="var(--ink-2)">なぞった面積</text>
+        <text x="16" y="190" font-size="19" fill="var(--ink-3)">血流はプローブから遠ざかる</text>
+      </svg>
+      <figcaption>図8　パルスドプラの波形。閉鎖クリックが見えれば位置は適正</figcaption>
+    </figure>
+    <ul>
+      <li>心尖<b>五腔像</b>か三腔像。サンプルは<b>大動脈弁の約5 mm 手前（左室側）</b>、流出路の中央</li>
+      <li>開放クリックが入る、波形の帯が太く崩れるなら弁に近すぎる。心尖側へ戻す</li>
+      <li>洞調律は3拍、心房細動は5拍以上を平均</li>
+    </ul>
+    <div class="calc">1回拍出量 ＝ 0.785 × LVOT径² × VTI
+      <span class="sub">例：径 2.0 cm、VTI 14 cm → 44 mL。心拍数 110 なら 4.8 L/分</span></div>
+    <p>径は傍胸骨長軸の収縮中期に、内縁から内縁まで測る。<b>誤差が2乗で効く</b>ので（2.0 cm で1 mm ずれると約10%）、経過を追うときは径を測り直さず VTI だけを比べる。</p>
+    <h3>基準値と低値の目安</h3>
+    <figure>
+      <svg viewBox="0 0 360 158" role="img" aria-label="健常者の範囲は13.4から29.2センチで平均約20。予後不良と関連した範囲は16未満で、健常範囲と一部重なる">
+        <g stroke-width="2">
+          <rect x="124" y="6" width="215" height="44" rx="5" fill="var(--good-soft)" stroke="var(--good)"/>
+          <rect x="10" y="62" width="150" height="44" rx="5" fill="var(--bad-soft)" stroke="var(--bad)"/>
+        </g>
+        <line x1="214" y1="6" x2="214" y2="50" stroke="var(--good)" stroke-width="4"/>
+        <g font-size="19" font-weight="700"><text x="224" y="35" fill="var(--good)">健常範囲</text><text x="20" y="91" fill="var(--bad)">予後不良と関連</text></g>
+        <line x1="10" y1="120" x2="350" y2="120" stroke="var(--line-strong)" stroke-width="2"/>
+        <g stroke="var(--ink-3)" stroke-width="2"><line x1="78" y1="114" x2="78" y2="126"/><line x1="160" y1="106" x2="160" y2="126"/><line x1="214" y1="50" x2="214" y2="126"/><line x1="350" y1="114" x2="350" y2="126"/></g>
+        <g font-size="19" fill="var(--ink-2)" text-anchor="middle"><text x="78" y="148">10</text><text x="160" y="148">16</text><text x="214" y="148">20</text><text x="326" y="148">30 cm</text></g>
+      </svg>
+      <figcaption>図9　13〜16 cm は健常者にもある。健常範囲は男性13.4〜26.8、女性14.2〜29.2 cm</figcaption>
+    </figure>
+    <p>16 や 15 cm は<b>ガイドラインの基準ではなく予後研究の値</b>。CICU 入室例で16 cm 未満、急性肺塞栓で15 cm 以下が院内死亡などと関連した。頻脈では VTI が低くても心拍出量は保たれうる。必ず心拍数を掛ける。</p>
+    <h3>使いどころ</h3>
+    <ul>
+      <li><b>輸液反応性</b>　下肢挙上（PLR）で <b>10%以上増えれば反応あり</b>（感度85%、特異度91%。VTI 以外の測定法も含む統合値）</li>
+      <li><b>測定誤差に注意</b>　プローブを当て直すと、同じ検者で約11%、別の検者で約14%までの差は誤差の範囲。PLR の前後は<b>当てたまま</b>比べる（それでも5%未満は無意味）</li>
+      <li><b>VA-ECMO 離脱</b>　最小流量で VTI ≥10 cm、EF &gt;20〜25%、側壁 S' ≥6 cm/s が検討の目安（51例の単施設研究。満たせば離脱できる保証ではない）</li>
+    </ul>
+    <h3>だまされる場面</h3>
+    <ul>
+      <li><b>流出路閉塞・SAM</b>　VTI が拍出量を反映しなくなる。高値でも安心しない。敗血症性ショックの22%に左室内閉塞の報告があり、連続波ドプラで後期ピークの短剣形なら疑う</li>
+      <li><b>大動脈弁逆流</b>　逆流して戻る分も含むので、正味の拍出量より大きい</li>
+      <li><b>血管拡張性ショック</b>　VTI が正常でも灌流が足りているとは限らない</li>
+    </ul>
+  </section>
+
+  <section class="card">
     <h2>ICU での使いどころ</h2>
     <ul>
       <li><b>左房圧は「高い」と言うときだけ強い</b>　人工呼吸中53例で、側壁 E/e' &gt;15 が PAOP ≥18 mmHg を当てる特異度は95%、感度は25%。低くても否定できない</li>
       <li><b>自発呼吸トライアルの前</b>　ウィーニング失敗例は、始める前から E/e' が高い。E/A と LVEF には差がなかった（11研究のメタ解析）</li>
-      <li><b>輸液反応性の判断には使わない</b>　E/e' は充満圧の推定で、輸液で1回拍出量が増えるかは別の問い</li>
-      <li><b>判定不能を無理に決めない</b>　人工呼吸中98例に2016年版の流れ図を当てると、約半数が判定不能だった。肺エコーや血行動態と合わせて判断する</li>
-      <li><b>昇圧薬・輸液・PEEP を変えたら測り直す</b>　3指標とも負荷で動く。測ったときの条件を一緒に記録する</li>
+      <li><b>E/e' で輸液反応性を判断しない</b>　充満圧の推定であって、輸液で拍出量が増えるかは別の問い。そちらは LVOT-VTI の変化で見る</li>
+      <li><b>判定不能を無理に決めない</b>　人工呼吸中98例に2016年版の流れ図を当てると、約半数が判定不能だった。</li>
+      <li><b>昇圧薬・輸液・PEEP を変えたら測り直す</b>　どの指標も負荷で動く。測ったときの条件を一緒に記録する</li>
     </ul>
   </section>
 
   <div class="alert">
-    <p><b>1つの値で決めない。</b>E/A は e' と、E/e' は TR・左房と、TAPSE は右室の大きさと S'・FAC と組で読む。同じ患者を同じ条件で追った変化のほうが、1回の絶対値より役に立つ。</p>
+    <p><b>1つの値で決めない。</b>E/A は e' と、E/e' は TR・左房と、TAPSE は右室の大きさと S'・FAC と、LVOT-VTI は心拍数と組で読む。</p>
   </div>
 
   <footer>
-    心エコー3指標 E/A・E/e'・TAPSE ポケットカード ／ 作成 2026-12-30<br>
+    心エコー4指標ポケットカード ／ 更新 2026-12-30<br>
     略語　LAVI 左房容積係数（mL/m²）、LARS 左房リザーバーストレイン、IVRT 等容弛緩時間、PASP 肺動脈収縮期圧、PAOP 肺動脈閉塞圧、FAC 右室面積変化率。<br>
-    出典　Nagueh 2025（JASE 38:537、左室拡張能）、Mukherjee 2025（JASE 38:141、右心）、Nagueh 2009（JASE 22:107、呼気終末・3心拍）、Konstantinides 2020（Eur Heart J 41:543、肺塞栓）、Korshin 2019（JTCVS 158:480、CABG後）、Skinner 2017（JCVA、経食道の角度）、Mekontso Dessap 2016（Intensive Care Med 42:862、急性肺性心）、Mercado 2021（Crit Care Med 49:e1）、Brault 2020（Crit Care Med 48:e943）、Sanfilippo 2021（Br J Anaesth 126:319）。ガイドラインの閾値は専門家委員会の推奨で、ASE 2025 の流れ図を人工呼吸中の患者で検証した報告は見つかっていない。最終判断は施設のプロトコルに従う。
+    出典　左室：Nagueh 2025・2009。右室：Mukherjee 2025、Konstantinides 2020、Korshin 2019、Mekontso Dessap 2016。ICU：Mercado 2021、Brault 2020、Sanfilippo 2021。LVOT-VTI：Mitchell 2019、Quiñones 2002、Cotella 2023、Jozwiak 2019、Monnet 2016、Jentzer 2022、Yuriditsky 2020、Aissaoui 2011、Chauvet 2015。書誌は文献ノートに置いた。ASE 2025 の流れ図は、人工呼吸中の患者での検証が見つかっていない。最終判断は施設のプロトコルに従う。
   </footer>
 
 </div>
