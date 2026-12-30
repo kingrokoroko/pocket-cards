@@ -12,22 +12,14 @@
 <title>高血糖緊急症（DKA・HHS）初期対応ポケットカード</title>
 <style>
   :root {
-    --bg: #eef1f5;
-    --surface: #ffffff;
-    --surface-2: #f5f7fa;
-    --ink: #1a2230;
-    --ink-2: #45526a;
-    --ink-3: #6b7890;
-    --line: #dde3ec;
-    --line-strong: #c6cfdd;
-    --accent: #0e7c86;
-    --accent-soft: #d9edef;
-    --good: #2f8f5b;
-    --good-soft: #e3f3ea;
-    --bad: #c0392b;
-    --bad-soft: #f7e2df;
-    --warn-bg: #fdf3e5;
-    --warn-line: #e7c48a;
+    --bg: #eef1f5; --surface: #ffffff; --surface-2: #f5f7fa;
+    --ink: #1a2230; --ink-2: #45526a; --ink-3: #6b7890;
+    --line: #dde3ec; --line-strong: #c6cfdd;
+    --accent: #0e7c86; --accent-soft: #d9edef;
+    --good: #2f8f5b; --good-soft: #e3f3ea;
+    --mod: #b9791a; --mod-soft: #f6ecd8;
+    --bad: #c0392b; --bad-soft: #f7e2df;
+    --warn-bg: #fdf3e5; --warn-line: #e7c48a;
     --radius: 12px;
     --shadow: 0 1px 2px rgba(20,30,50,.05), 0 4px 16px rgba(20,30,50,.05);
     --sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
@@ -39,79 +31,62 @@
       --line: #2a323f; --line-strong: #38424f;
       --accent: #3fb3bd; --accent-soft: #123037;
       --good: #56c188; --good-soft: #16311f;
+      --mod: #e0a94a; --mod-soft: #33290f;
       --bad: #e8776a; --bad-soft: #38191a;
       --warn-bg: #2c220f; --warn-line: #6b5121;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
     }
   }
 
-  /* 本文は 18pt = 24px。ベッドサイドで立って読むための下限（CLAUDE.md 原則3） */
+  /* 本文は 18pt = 24px（CLAUDE.md 原則3） */
   html { font-size: 24px; }
-
   body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--sans);
-    font-size: 24px;
-    line-height: 1.5;
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 24px; line-height: 1.5;
     -webkit-text-size-adjust: 100%;
   }
   .wrap { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; }
 
-  header {
-    background: var(--accent);
-    color: #fff;
-    border-radius: var(--radius);
-    padding: 16px 18px;
-    box-shadow: var(--shadow);
-  }
-  header h1 { margin: 0; font-size: 30px; line-height: 1.3; letter-spacing: .01em; }
+  header { background: var(--accent); color: #fff; border-radius: var(--radius);
+           padding: 16px 18px; box-shadow: var(--shadow); }
+  header h1 { margin: 0; font-size: 30px; line-height: 1.3; }
   header .src { margin: 6px 0 0; font-size: 17px; opacity: .92; }
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 16px 18px;
-    margin-top: 14px;
-    box-shadow: var(--shadow);
-  }
-  h2 {
-    margin: 0 0 10px;
-    font-size: 26px;
-    color: var(--accent);
-    border-bottom: 2px solid var(--accent-soft);
-    padding-bottom: 6px;
-  }
+  .card { background: var(--surface); border: 1px solid var(--line);
+          border-radius: var(--radius); padding: 16px 18px; margin-top: 14px;
+          box-shadow: var(--shadow); }
+  h2 { margin: 0 0 10px; font-size: 26px; color: var(--accent);
+       border-bottom: 2px solid var(--accent-soft); padding-bottom: 6px; }
+  h3 { margin: 18px 0 6px; font-size: 25px; color: var(--ink); }
   p { margin: 10px 0; }
-  ul { margin: 10px 0; padding-left: 1.1em; }
+  ul { margin: 8px 0; padding-left: 1.1em; }
   li { margin: 7px 0; }
-  b { color: var(--ink); }
 
-  /* 入口の3つの数字。表にせず数字そのものを大きく置く */
   .nums { display: grid; grid-template-columns: 1fr; gap: 10px; }
-  .num {
-    background: var(--surface-2);
-    border-left: 6px solid var(--accent);
-    border-radius: 8px;
-    padding: 10px 14px;
-  }
+  .num { background: var(--surface-2); border-left: 6px solid var(--accent);
+         border-radius: 8px; padding: 10px 14px; }
   .num .k { display: block; font-size: 18px; color: var(--ink-3); }
   .num .v { display: block; font-size: 32px; font-weight: 700; color: var(--accent); line-height: 1.2; }
   .num .n { display: block; font-size: 18px; color: var(--ink-2); margin-top: 2px; }
+
+  /* 表は「同じ属性の多数項目を引く」用途のみ。横スクロールを出さないため
+     3列は短いセルに限り、長い内容は2列で縦に伸ばす（CLAUDE.md 原則2） */
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 10px 0; }
+  th, td { border: 1px solid var(--line-strong); padding: 7px 8px;
+           text-align: left; vertical-align: top; word-break: break-word; }
+  th { background: var(--surface-2); color: var(--ink-2); font-weight: 700; }
+  td.k { background: var(--surface-2); font-weight: 700; }
+  /* table-layout:fixed では1行目のセルが列幅を決める。td ではなく
+     先頭行の th に幅を置かないと効かない（ここを間違えて内容列が潰れた） */
+  table.cmp th:first-child { width: 24%; }
+  table.kv  th:first-child { width: 26%; }
 
   figure { margin: 14px 0 0; }
   figure svg { display: block; width: 100%; height: auto; }
   figcaption { font-size: 18px; color: var(--ink-3); margin-top: 6px; }
 
-  .alert {
-    background: var(--warn-bg);
-    border: 1px solid var(--warn-line);
-    border-radius: var(--radius);
-    padding: 14px 18px;
-    margin-top: 14px;
-  }
+  .alert { background: var(--warn-bg); border: 1px solid var(--warn-line);
+           border-radius: var(--radius); padding: 14px 18px; margin-top: 14px; }
   .alert b { color: var(--bad); }
 
   footer { margin-top: 20px; font-size: 17px; color: var(--ink-3); line-height: 1.6; }
@@ -143,20 +118,61 @@
 
   <header>
     <h1>高血糖緊急症（DKA・HHS）初期対応</h1>
-    <p class="src">ADA・EASD ほか5団体 コンセンサスレポート 2024</p>
+    <p class="src">ADA・EASD・JBDS-IP・AACE・DTS コンセンサスレポート 2024</p>
   </header>
 
   <section class="card">
     <h2>入口 ― 2024で変わった3つ</h2>
     <div class="nums">
       <div class="num"><span class="k">血糖</span><span class="v">≥200 mg/dL</span>
-        <span class="n">または糖尿病の既往。250 から引き下げ</span></div>
+        <span class="n">または糖尿病の既往。従来の 250 から引き下げ</span></div>
       <div class="num"><span class="k">血中β-OHB</span><span class="v">≥3.0 mmol/L</span>
-        <span class="n">尿ケトンは代替にすぎない</span></div>
+        <span class="n">尿ケトン ≥2+ は代替にすぎない</span></div>
       <div class="num"><span class="k">アニオンギャップ</span><span class="v">基準から除外</span>
-        <span class="n">診断にも寛解判定にも使わない</span></div>
+        <span class="n">診断からも寛解判定からも外れた</span></div>
     </div>
-    <p>SGLT2阻害薬では血糖 200 未満でも DKA が成立する。約<b>1/3 は DKA と HHS を併存</b>するので、pH・HCO3⁻・β-OHB・有効浸透圧を全部そろえてから性格づけする。</p>
+    <p>血糖を下げたのは、SGLT2阻害薬による<b>正常血糖DKA</b>や、既知の1型で血糖がさほど高くないDKAを取り落とさないため。アニオンギャップを外したのは、乳酸アシドーシス・嘔吐による代謝性アルカローシス・腎不全の影響を受けてケトン体量と乖離するため。ただし原報は「ケトン体を測れない環境では依然として有用でありうる」と留保しており、全否定ではない。</p>
+  </section>
+
+  <section class="card">
+    <h2>DKA と HHS ― 同じ軸の両端</h2>
+    <table class="cmp">
+      <tr><th>　</th><th>DKA</th><th>HHS</th></tr>
+      <tr><td class="k">欠乏</td><td>絶対</td><td>相対</td></tr>
+      <tr><td class="k">ケトン</td><td>あり</td><td>なし</td></tr>
+      <tr><td class="k">発症</td><td>時間〜日</td><td>日〜週</td></tr>
+      <tr><td class="k">意識</td><td>清明</td><td>障害</td></tr>
+      <tr><td class="k">死亡率</td><td>低い</td><td>5〜10倍</td></tr>
+    </table>
+    <p>分岐するのは<b>脂肪分解を抑えられるかの一点</b>。DKA は絶対的欠乏（インスリン &lt;5〜10 μU/mL）で脂肪分解が止められずケトン体が出る。HHS は相対的欠乏（10〜20 μU/mL）なので脂肪分解を抑える分は残り、ケトーシスにならない。意識はDKAでは通常清明（重症で昏迷〜昏睡）、HHS では障害が前景に出ることが多い。脱水が深いのは時間軸の問題で、日〜週かけて浸透圧利尿が続くぶん水・電解質の累積喪失が大きい。</p>
+    <p><b>約1/3は DKA と HHS を併存する。</b>「どちらか」に決めるとケトーシスだけ追って浸透圧を見落とす（逆もある）。pH・HCO3⁻・β-OHB・有効血漿浸透圧の4つをそろえてから性格づけする。</p>
+    <h3>誘因 ― 探さないと見つからない</h3>
+    <ul>
+      <li>感染症（最多。発熱がなくても探す）</li>
+      <li>インスリンの中断（自己中断・ポンプトラブル・経済的理由）</li>
+      <li>身体的ストレス（ACS・脳血管障害・外傷・手術・膵炎）</li>
+      <li><b>SGLT2阻害薬</b>　血糖 200 未満でも DKA が成立する</li>
+      <li>ステロイド、<b>免疫チェックポイント阻害薬</b>（ICI 関連の劇症1型として DKA で初発しうる）</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>診断基準</h2>
+    <p><b>DKA は3つすべて</b>　血糖 ≥200 mg/dL または糖尿病の既往／β-OHB ≥3.0 mmol/L または尿ケトン ≥2+／pH &lt;7.3 または HCO3⁻ &lt;18 mmol/L。</p>
+    <p><b>HHS は4つすべて</b>　血糖 ≥600 mg/dL／有効血漿浸透圧 &gt;300 mOsm/kg（総浸透圧なら &gt;320）／β-OHB &lt;3.0 または尿ケトン &lt;2+／pH ≥7.3 かつ HCO3⁻ ≥15 mmol/L。</p>
+    <p>有効浸透圧 ＝ 2×Na⁺ ＋ 血糖/18。<b>BUN は入れない</b>。尿素は細胞膜を自由に通る ineffective osmole で細胞外へ水を引かないため。式に入れる Na は<b>実測値</b>で、補正Naを代入するとグルコースを二重計上して過大評価になる（別カード「DKA・HHS 補正Naと浸透圧」）。</p>
+  </section>
+
+  <section class="card">
+    <h2>重症度 ― 血糖は一切寄与しない</h2>
+    <table class="kv">
+      <tr><th>重症度</th><th>基準と置き場所</th></tr>
+      <tr><td class="k">軽症</td><td>β-OHB 3.0〜6.0／pH &gt;7.25〜&lt;7.30 または HCO3⁻ 15〜18／意識清明。一般病棟・観察室</td></tr>
+      <tr><td class="k">中等症</td><td>β-OHB 3.0〜6.0／pH 7.0〜7.25 または HCO3⁻ 10〜&lt;15／清明〜傾眠。step-down・中間ケア</td></tr>
+      <tr><td class="k">重症</td><td>β-OHB &gt;6.0／pH &lt;7.0 または HCO3⁻ &lt;10／昏迷〜昏睡。ICU</td></tr>
+    </table>
+    <p>血糖はどの重症度でも ≥200 で同じ。決めるのは<b>β-OHB・pH・HCO3⁻・意識</b>の4つで、「血糖 800 だから重症」という読み方は基準に無い。軽症と中等症の β-OHB も同じ 3.0〜6.0 なので、この2つを分けるのは pH と HCO3⁻ だけである。</p>
+    <p>原報 Table 2 の注記では pH と HCO3⁻ は「かつ」ではなく<b>「または」</b>で、さらに「すべての変数を満たす必要はなく、入院先とケアのレベルは最終的に臨床判断」と明記されている。表は分類の自動装置ではない。</p>
   </section>
 
   <section class="card">
@@ -173,7 +189,6 @@
           <line x1="180" y1="108" x2="180" y2="120" marker-end="url(#ar)"/>
           <line x1="180" y1="286" x2="180" y2="298" marker-end="url(#ar)"/>
         </g>
-
         <g>
           <rect x="4" y="4" width="352" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
           <text x="20" y="33" font-size="21" font-weight="700" fill="var(--ink)">① 輸液をまず開始</text>
@@ -182,7 +197,6 @@
           <rect x="4" y="62" width="352" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
           <text x="20" y="91" font-size="21" font-weight="700" fill="var(--ink)">② K を測る（尿量も確認）</text>
         </g>
-
         <g>
           <rect x="4" y="120" width="352" height="50" rx="8" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2"/>
           <text x="20" y="143" font-size="20" font-weight="700" fill="var(--bad)">K &lt; 3.5</text>
@@ -198,38 +212,50 @@
           <text x="20" y="255" font-size="20" font-weight="700" fill="var(--good)">K &gt; 5.0</text>
           <text x="20" y="275" font-size="18" fill="var(--ink-2)">開始。K は補充しない</text>
         </g>
-
         <g>
           <rect x="4" y="298" width="352" height="34" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="2"/>
           <text x="20" y="321" font-size="19" fill="var(--ink-2)">③ インスリン開始（K は2時間ごと）</text>
         </g>
       </svg>
-      <figcaption>図1　K を見ずにインスリンを始めない。治療開始後 K は必ず下がる</figcaption>
+      <figcaption>図1　K を見ずにインスリンを始めない</figcaption>
     </figure>
+    <p>DKA の総K は浸透圧利尿と嘔吐で<b>欠乏している</b>。初診時の血清K が正常〜高値なのは、アシドーシスとインスリン欠乏による細胞外シフトの見かけにすぎない。だからインスリンを入れれば K は必ず下がる。K &lt;3.5 なら 10〜20 mmol/h で補正し（これより速いなら中心静脈から）、3.5 を超えるまでインスリンを待つ。</p>
+
+    <h3>輸液の実際</h3>
+    <ul>
+      <li>重度の脱水　生理食塩水あるいは細胞外液を <b>1.0 L/h</b></li>
+      <li>心・腎疾患の既往　体液量に応じて決める（固定レートで押さない）</li>
+      <li>軽度の脱水　推定脱水量の 50% を最初の 8〜12 時間で</li>
+      <li>血糖 &lt;250 になったら 5〜10% の糖質を追加。正常血糖DKA ではインスリン開始と<b>同時に</b>追加する（待つと低血糖になる）</li>
+    </ul>
+    <p>モニタリングは電解質・腎機能・静脈血pH・浸透圧を 4 時間ごと、<b>血糖は 1〜2 時間ごと</b>。pH は動脈血でなく静脈血で足りる。</p>
   </section>
 
   <section class="card">
-    <h2>やめどき ― 250 は終了点ではない</h2>
+    <h2>インスリン ― 皮下注でよいのは軽症だけ</h2>
+    <table class="kv">
+      <tr><th>病型</th><th>投与法と目標血糖</th></tr>
+      <tr><td class="k">軽症 DKA</td><td>速効型 0.1 U/kg 皮下注 → 0.1 U/kg を1時間ごと、または 0.2 U/kg を2時間ごと。目標 150〜200</td></tr>
+      <tr><td class="k">中等症〜重症 DKA</td><td>速効型 <b>0.1 U/kg/h 持続静注</b>（固定レート）。ボーラスはライン確保が遅れる場合に限り 0.1 U/kg。目標 150〜200</td></tr>
+      <tr><td class="k">HHS</td><td>速効型 <b>0.05 U/kg/h 持続静注</b>、ボーラスなし。目標 200〜250。mixed DKA/HHS は 0.1 U/kg/h</td></tr>
+    </table>
+    <p>原報は「重症DKA・合併症を伴うDKA・HHS に皮下注は推奨されない」と明記している。<b>HHS に皮下注という選択肢は無い。</b></p>
+
+    <h3>やめどき ― 250 は終了点ではない</h3>
     <figure>
       <svg viewBox="0 0 360 212" role="img" aria-label="血糖が250まで下がったら糖質を追加しインスリンを減量して続ける軌道の図">
         <g font-size="17" fill="var(--ink-3)">
-          <text x="2" y="30">600</text>
-          <text x="2" y="120">250</text>
-          <text x="2" y="162">150</text>
+          <text x="2" y="30">600</text><text x="2" y="120">250</text><text x="2" y="162">150</text>
         </g>
         <rect x="46" y="134" width="306" height="34" fill="var(--good-soft)"/>
         <text x="52" y="157" font-size="17" fill="var(--good)">維持 150〜200</text>
-
         <g stroke="var(--line-strong)" stroke-width="2">
-          <line x1="46" y1="10" x2="46" y2="186"/>
-          <line x1="46" y1="186" x2="352" y2="186"/>
+          <line x1="46" y1="10" x2="46" y2="186"/><line x1="46" y1="186" x2="352" y2="186"/>
         </g>
         <line x1="46" y1="116" x2="352" y2="116" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 5"/>
-
         <path d="M50 24 C 120 36, 150 96, 196 116 C 250 138, 300 146, 348 148"
               fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
         <circle cx="196" cy="116" r="7" fill="var(--bad)"/>
-
         <line x1="202" y1="112" x2="238" y2="96" stroke="var(--bad)" stroke-width="2"/>
         <text x="350" y="46" font-size="18" font-weight="700" fill="var(--bad)" text-anchor="end">血糖 &lt; 250</text>
         <text x="350" y="70" font-size="17" fill="var(--ink-2)" text-anchor="end">糖質 5〜10% を追加</text>
@@ -238,35 +264,89 @@
       </svg>
       <figcaption>図2　止めるのではなく、糖を足して続ける</figcaption>
     </figure>
-    <p>降下速度に上限があるのは <b>HHS だけ</b>で ≤90〜120 mg/dL/h。DKA に上限の規定は無い。</p>
-    <p>寛解して食事が摂れたら頻回皮下注へ切り替え、その<b>1〜2時間後に</b>持続静注を終了する（重ねずに切ると反跳する）。</p>
+    <p>250 を切る点は<b>組成を変える点</b>であって終了点ではない。ここから先は血糖をさらに下げる相ではなく、糖を補いながらインスリンを続けてケトーシス（あるいは高浸透圧）を消す相に入る。寛解して食事が摂れたら頻回皮下注へ切り替え、その<b>1〜2時間後に</b>持続静注を終了する（重ねずに切ると反跳する）。</p>
+    <p>降下速度に上限があるのは <b>HHS だけ</b>で、8〜10時間での是正を見込みつつ 90〜120 mg/dL/h を超えない（併せて Na 低下 ≤10 mmol/L/24h、浸透圧低下 3.0〜8.0 mOsm/kg/h）。DKA の降下速度に上限の規定は無い。</p>
+  </section>
+
+  <section class="card">
+    <h2>ケトン体 ― 尿ケトンは誤る向きが逆</h2>
+    <figure>
+      <svg viewBox="0 0 360 232" role="img" aria-label="診断時と治療中でケトン体の組成が変わり尿ケトンの誤差の向きが逆になることを示す図">
+        <text x="4" y="18" font-size="17" fill="var(--ink-2)">濃い部分だけ尿ケトンが拾う</text>
+        <rect x="248" y="6" width="26" height="16" fill="var(--mod-soft)" stroke="var(--mod)" stroke-width="2"/>
+
+        <text x="4" y="52" font-size="19" font-weight="700" fill="var(--ink)">① 診断時　NADH ↑</text>
+        <rect x="4" y="62" width="300" height="34" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="2"/>
+        <rect x="304" y="62" width="52" height="34" fill="var(--mod-soft)" stroke="var(--mod)" stroke-width="2"/>
+        <text x="16" y="85" font-size="18" fill="var(--ink-2)">β-OHB（AcAc の約10倍）</text>
+        <text x="4" y="122" font-size="18" fill="var(--bad)" font-weight="700">→ 弱陽性にとどまり、病勢を過小評価</text>
+
+        <text x="4" y="160" font-size="19" font-weight="700" fill="var(--ink)">② 治療中　NADH 正常化</text>
+        <rect x="4" y="170" width="150" height="34" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="2"/>
+        <rect x="154" y="170" width="202" height="34" fill="var(--mod-soft)" stroke="var(--mod)" stroke-width="2"/>
+        <text x="16" y="193" font-size="18" fill="var(--ink-2)">β-OHB</text>
+        <text x="166" y="193" font-size="18" fill="var(--mod)">アセト酢酸が増える</text>
+        <text x="4" y="230" font-size="18" fill="var(--bad)" font-weight="700">→ 陽性のまま／むしろ強まり、過大評価</text>
+      </svg>
+      <figcaption>図3　総ケトン体が減っているのに尿ケトンは濃くなりうる</figcaption>
+    </figure>
+    <p>ニトロプルシド法はケトン基（C=O）と結合する反応なので、<b>アセト酢酸とアセトンしか拾わない</b>。β-OHB はヒドロキシ基のため原理的に検出されない。発症時は細胞内の還元状態（NADH/NAD⁺↑）が平衡を β-OHB 側へ寄せているため、最も量の多いケトン体が測定系の外にある。血中β-OHB で測れば、どちらの局面でもそのまま病勢を反映する。</p>
+    <h3>β-OHB の読み方</h3>
+    <ul>
+      <li>基準値 0〜74 μmol/L</li>
+      <li>一晩の絶食・シックデイ・激しい運動　600〜1500 μmol/L（DKA でない）</li>
+      <li>数日の飢餓・重度のシックデイ　1500〜3000 μmol/L（DKA 未満）</li>
+      <li><b>DKA の診断閾値 ≥3000 μmol/L（≥3.0 mmol/L）</b></li>
+    </ul>
+    <p>このうち<b>原報の値は 3.0 mmol/L だけ</b>。基準値と絶食・飢餓の帯は原報に記載が無く、別ソースから補った数字なので、目安に使い文献として引用しない。「β-OHB が 1000〜2000 ある」だけでは DKA にならない。飢餓性ケトーシスと重なる帯であり、pH・HCO3⁻ がそろって初めて DKA である。</p>
   </section>
 
   <section class="card">
     <h2>出口 ― 血糖では決めない</h2>
     <ul>
-      <li><b>DKA</b>　β-OHB &lt;0.6 mmol/L、かつ pH ≥7.3 または HCO3⁻ ≥18</li>
-      <li><b>HHS</b>　有効浸透圧 &lt;300、尿量 &gt;0.5 mL/kg/h、認知状態の改善</li>
+      <li><b>DKA</b>　血中ケトン &lt;0.6 mmol/L、かつ 静脈 pH ≥7.3 または HCO3⁻ ≥18。理想的には血糖も &lt;200（本文）</li>
+      <li><b>HHS</b>　血漿浸透圧 &lt;300 mOsm/kg、高血糖の是正、尿量 &gt;0.5 mL/kg/h、認知状態の改善</li>
     </ul>
-    <p>重症度を決めるのも血糖ではない。<b>β-OHB・pH・HCO3⁻・意識</b>の4つで決まる。</p>
+    <p>DKA の出口はケトン体と酸塩基であって血糖ではない。目標 &lt;0.6 mmol/L は診断閾値 3.0 のはるか下に置かれている。HHS については<b>原報自身が「寛解の定義にコンセンサスは存在しない」と明記</b>しており、5項目は提案にすぎない（「認知状態の改善」は数値化されないまま残っている）。</p>
+    <h3>やらないこと</h3>
+    <ul>
+      <li><b>リン</b>　P &lt;1.0 mmol/L <b>かつ</b>筋力低下（呼吸筋・心筋障害など）、の両方がそろって初めて補充する。P が 1.0 未満でも無症状なら補充しない。補充するならリン酸カリウム 20〜30 mmol（K の投与量に算入）</li>
+      <li><b>重炭酸</b>　ルーチン投与は推奨されない。検討するのは pH &lt;7.0 のときだけ。K のさらなる低下と脳脊髄液 pH の逆説的低下を招きうる</li>
+      <li><b>尿ケトン</b>　病勢の判定に使わない。寛解判定に用いないことも明記されている</li>
+    </ul>
   </section>
 
   <section class="card">
-    <h2>やらないこと</h2>
+    <h2>ピットフォール5つ</h2>
     <ul>
-      <li><b>リン</b>　&lt;1.0 mmol/L <b>かつ</b>筋力低下、の両方がそろって初めて補充する</li>
-      <li><b>重炭酸</b>　ルーチンでは投与しない。検討するのは pH &lt;7.0 のときだけ</li>
-      <li><b>尿ケトン</b>　病勢の判定に使わない。診断時は過小、治療中は過大に出る</li>
+      <li>高血糖と軽度のケトーシスで DKA と決める　→ pH・HCO3⁻・β-OHB・有効浸透圧でそろえる</li>
+      <li>高血糖だからと K を確認せずインスリンを開始する　→ 輸液を始め、K &lt;3.5 なら保留</li>
+      <li>「脳浮腫予防のため 50〜75 mg/dL/h」と覚えている　→ 下記</li>
+      <li>血糖が 200 台になったのでインスリンを終了する　→ 糖質を足して寛解まで続ける</li>
+      <li>尿ケトンで病勢を評価する　→ 血中β-OHB と静脈血液ガスで</li>
     </ul>
+    <p>5つを1本にまとめると、<b>「輸液 → K → インスリン」の順序を守り、始まりも終わりも血糖では決めない</b>。入口は pH・HCO3⁻・β-OHB・浸透圧、出口は寛解基準。DKA で血糖が担うのは糖質追加の合図（&lt;250）だけである。</p>
   </section>
 
   <div class="alert">
-    <p><b>「降下速度 50〜75 mg/dL/h」は 2024年版に存在しない。</b>出所は2009年旧版の「1時間でこれだけ下がらなければインスリンを増量する」という<b>下限</b>の目安で、意味が反転している。上限が定められているのは HHS だけ。</p>
+    <p><b>「降下速度 50〜75 mg/dL/h」は 2024年版に一度も出てこない。</b>出所は 2009年旧版（Kitabchi）の「最初の1時間で 50〜75 下がらなければインスリンを増量する」という<b>下限</b>の目安で、意味が正反対に反転している。しかも現行版はこの記述を引き継いでいない、という二重のずれ。上限が定められているのは HHS だけである。</p>
+    <p>なお成人の DKA における脳浮腫は、原報 Table 3 で<b>発生 &lt;0.1%・死亡率 約30%</b>とされるまれな合併症。「DKA の脳浮腫」と「HHS の降下速度上限」は別の話なので混ぜない。</p>
   </div>
+
+  <section class="card">
+    <h2>原報の内部不整合</h2>
+    <p>Fig. 4（アルゴリズム図）と本文が食い違う箇所があり、どちらかが誤りというより<b>施設でどちらに合わせるかを決める問題</b>になる。</p>
+    <ul>
+      <li>K の混注濃度　図 10〜20 ／ 本文 20〜30 mmol/L</li>
+      <li>K 再検間隔　図は一律2時間ごと ／ 本文はインスリン開始2時間後、以後4時間ごと</li>
+      <li>輸液速度　図は重度脱水 1.0 L/h ／ 本文は最初の2〜4時間 500〜1000 mL/h・欠乏は24〜48時間で補正</li>
+      <li>DKA 寛解の不等号　本文 ≥ ／ Fig. 4 脚注 &gt;</li>
+    </ul>
+  </section>
 
   <footer>
     高血糖緊急症（DKA・HHS）初期対応ポケットカード ／ 更新 2026-12-30<br>
-    出典は ADA/EASD 2024 コンセンサスレポート（専門家合意であり RCT ではない）。重症度分類・誘因・病態・原報の内部不整合・引用の訂正は文献ノート側に置いた。補正Na と浸透圧は別カード。最終判断は施設のプロトコルに従う。
+    出典 Umpierrez GE, et al. Hyperglycemic Crises in Adults With Diabetes: A Consensus Report. Diabetes Care 2024;47(8):1257-1275（PMID 39052901）。同内容が Diabetologia 2024;67(8):1455-1479（PMID 38907161）にも掲載。RCT でもメタ解析でもなく専門家合意＋系統的文献検討であり、GRADE 等の推奨度は個々の推奨に付いていない。輸液速度・K の閾値・インスリン用量・寛解基準はいずれも合意による推奨値として読む。スライドとの差分8点と全出典は文献ノート側に置いた。最終判断は施設のプロトコルに従う。
   </footer>
 
 </div>

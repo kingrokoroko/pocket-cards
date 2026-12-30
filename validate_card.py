@@ -51,6 +51,10 @@ VIEWPORT = re.compile(r'<meta[^>]+name\s*=\s*["\']viewport["\']', re.I)
 # 基準サイズが宣言されているかを見るのが本体で、rem の換算もその実測値で行う。
 BODY_MIN_PX = 24.0
 ANNOT_MIN_PX = 16.0
+
+# 分量と表の数（CLAUDE.md 原則1・2）。どちらも目安なので notice 止まり。
+CHARS_MIN, CHARS_MAX = 5000, 6000
+TABLE_MAX = 3
 DEFAULT_ROOT_PX = 16.0  # 宣言が無いときのブラウザ既定
 
 # 「ポケットカード」節のカードだけが対象。「アプリ」節（計算機・トレーナー）は
@@ -69,6 +73,16 @@ BODY_BASE_SEL = re.compile(r"^(?:body|html\s*,\s*body|body\s*,\s*html)$", re.I)
 ANNOT_SEL = re.compile(
     r"(?:small|sup|sub|figcaption|caption|footer|\.tag|\.badge|\.chip|\.pill|\.note|\.src"
     r"|\.ref|\.foot|\.cap|\.unit|\.sub|\.muted|\.meta|\.label|\.hint|\.pc-backbar)", re.I)
+
+
+def visible_chars(text):
+    """画面に出る文字数。script/style/コメント/タグ/実体参照を除いて数える。
+    SVG 内の <text> は画面に出るので含める（図に逃がした分も分量のうち）。"""
+    t = re.sub(r"(?is)<(script|style).*?</\1>", " ", text)
+    t = re.sub(r"(?is)<!--.*?-->", " ", t)
+    t = re.sub(r"(?s)<[^>]+>", " ", t)
+    t = re.sub(r"&[a-z]+;|&#\d+;", "x", t)
+    return len(re.sub(r"\s+", " ", t).strip())
 
 
 def _raw_font_rules(text):
@@ -151,11 +165,18 @@ def content_notices(src_name, text):
             % (len(shown), " / ".join(shown[:4]) + (" …" if len(shown) > 4 else "")))
 
     n_table = len(TABLE_TAG.findall(text))
-    if n_table:
+    if n_table > TABLE_MAX:
         notices.append(
-            "表が%d個 → 原則は図（分岐はフロー、閾値は数直線、対立概念は対比図）。"
-            "「同じ属性の多数項目を引く」用途以外は <svg> への置き換えを検討してください"
-            % n_table)
+            "表が%d個（目安は%d個まで）→ 分岐はフロー、順序は矢印、閾値は数直線。"
+            "表に残すのは「同じ属性の多数項目を引く」ものだけにしてください" % (n_table, TABLE_MAX))
+
+    n_char = visible_chars(text)
+    if n_char < CHARS_MIN:
+        notices.append("可視テキスト %d字 → 目安 %d〜%d字に届いていません（削りすぎ）"
+                       % (n_char, CHARS_MIN, CHARS_MAX))
+    elif n_char > CHARS_MAX:
+        notices.append("可視テキスト %d字 → 目安 %d〜%d字を超えています"
+                       % (n_char, CHARS_MIN, CHARS_MAX))
     return notices
 
 
