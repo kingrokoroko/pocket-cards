@@ -42,6 +42,122 @@ EXTERNAL_REF = re.compile(r'(src|href)\s*=\s*["\']https?://', re.I)
 CHARSET = re.compile(r'<meta[^>]+charset', re.I)
 VIEWPORT = re.compile(r'<meta[^>]+name\s*=\s*["\']viewport["\']', re.I)
 
+# --- 内容の原則（CLAUDE.md「カードの内容の原則」）の検査 --------------------
+# ベッドサイドで立って読むので、本文は 18pt = 24px 以上。注釈・バッジ・出典などの
+# 補助テキストは階層を残すため小さくしてよいが 16px は下回らない。
+#
+# 既存カードは本文サイズを一切宣言せず、ブラウザ既定の 16px に対して rem で
+# 「それより小さく」指定している。だから違反を探しても出てこない。html / body に
+# 基準サイズが宣言されているかを見るのが本体で、rem の換算もその実測値で行う。
+BODY_MIN_PX = 24.0
+ANNOT_MIN_PX = 16.0
+DEFAULT_ROOT_PX = 16.0  # 宣言が無いときのブラウザ既定
+
+# 「ポケットカード」節のカードだけが対象。「アプリ」節（計算機・トレーナー）は
+# 操作UIで本文という概念が無いため、この原則の外に置く。
+POCKET_SRCS = {src for _t, _s, items in build.SECTIONS if _t == "ポケットカード"
+               for (_o, src, *_r) in items}
+
+FONT_SIZE = re.compile(r"font-size\s*:\s*([0-9.]+)\s*(px|pt|rem|em)", re.I)
+TABLE_TAG = re.compile(r"<table\b", re.I)
+STYLE_BLOCK = re.compile(r"(?is)<style[^>]*>(.*?)</style>")
+
+ROOT_SEL = re.compile(r"^(?:html|:root)(?:\s*,\s*(?:html|:root|body))*$", re.I)
+BODY_BASE_SEL = re.compile(r"^(?:body|html\s*,\s*body|body\s*,\s*html)$", re.I)
+
+# 階層のために小さくてよい補助テキスト（ただし 16px 下限は効く）。
+ANNOT_SEL = re.compile(
+    r"(?:small|sup|sub|figcaption|caption|footer|\.tag|\.badge|\.chip|\.pill|\.note|\.src"
+    r"|\.ref|\.foot|\.cap|\.unit|\.sub|\.muted|\.meta|\.label|\.hint|\.pc-backbar)", re.I)
+
+
+def _raw_font_rules(text):
+    """(セレクタ, 数値, 単位) を返す。@media の入れ子でも直前の { から遡れば拾える。"""
+    rules = []
+    for block in STYLE_BLOCK.findall(text):
+        for m in FONT_SIZE.finditer(block):
+            brace = block.rfind("{", 0, m.start())
+            if brace < 0:
+                continue
+            head = max(block.rfind("}", 0, brace), block.rfind("{", 0, brace)) + 1
+            sel = " ".join(block[head:brace].split())
+            rules.append((sel, float(m.group(1)), m.group(2).lower()))
+    return rules
+
+
+def _root_px(rules):
+    """html / :root に宣言された基準サイズ。px・pt のみ信用する。"""
+    for sel, value, unit in rules:
+        if ROOT_SEL.match(sel) and unit in ("px", "pt"):
+            return value if unit == "px" else value * 4.0 / 3.0
+    return None
+
+
+def _to_px(value, unit, root_px):
+    """em は親基準なので本来解決できない。root 基準で近似する（過小評価側に出る）。"""
+    if unit == "px":
+        return value
+    if unit == "pt":
+        return value * 4.0 / 3.0
+    return value * root_px  # rem / em
+
+
+def content_notices(src_name, text):
+    """本文24px・補助16pxのフォント下限と、表の個数を見る。すべてリマインド（notice）。
+
+    error にしないのは、この原則を足した時点で既存カードが全枚数ぶん違反しており、
+    Stop フックが毎ターン差し戻して作業にならなくなるため。
+    """
+    if src_name not in POCKET_SRCS:
+        return []
+
+    notices = []
+    rules = _raw_font_rules(text)
+    root = _root_px(rules)
+    base = root if root is not None else DEFAULT_ROOT_PX
+
+    # body に直接宣言があればそちらが本文の基準
+    body = None
+    for sel, value, unit in rules:
+        if BODY_BASE_SEL.match(sel):
+            body = _to_px(value, unit, base)
+            break
+    body_px = body if body is not None else root
+
+    if body_px is None:
+        notices.append(
+            "本文の基準サイズが未宣言 → ブラウザ既定の%.0fpxになります。"
+            "html か body に font-size: %.0fpx（18pt）以上を指定してください"
+            % (DEFAULT_ROOT_PX, BODY_MIN_PX))
+    elif body_px < BODY_MIN_PX:
+        notices.append(
+            "本文の基準が%.1fpx → 18pt(%.0fpx)未満です" % (body_px, BODY_MIN_PX))
+
+    too_small = set()
+    for sel, value, unit in rules:
+        if ROOT_SEL.match(sel) or BODY_BASE_SEL.match(sel):
+            continue
+        px = _to_px(value, unit, base)
+        if px < ANNOT_MIN_PX:
+            too_small.add("%s → %g%s (%.1fpx)" % (sel or "?", value, unit, px))
+        elif px < BODY_MIN_PX and not ANNOT_SEL.search(sel):
+            too_small.add("%s → %g%s (%.1fpx) ※補助テキストなら可"
+                          % (sel or "?", value, unit, px))
+
+    if too_small:
+        shown = sorted(too_small)
+        notices.append(
+            "16pxを下回る、または本文として小さすぎる指定が%d件: %s"
+            % (len(shown), " / ".join(shown[:4]) + (" …" if len(shown) > 4 else "")))
+
+    n_table = len(TABLE_TAG.findall(text))
+    if n_table:
+        notices.append(
+            "表が%d個 → 原則は図（分岐はフロー、閾値は数直線、対立概念は対比図）。"
+            "「同じ属性の多数項目を引く」用途以外は <svg> への置き換えを検討してください"
+            % n_table)
+    return notices
+
 
 def _utf8_stdio():
     """Windows の cp932 コンソールへ日本語を出すと落ちるので UTF-8 に固定する。"""
@@ -83,6 +199,9 @@ def check_file(src_name, verbose_unpublished=True):
     if m:
         line = s[:m.start()].count("\n") + 1
         errors.append("外部参照があります（%d行目付近）→ オフラインの病院端末で壊れます" % line)
+
+    # --- 内容の原則のチェック（リマインドのみ） ---
+    notices += content_notices(src_name, s)
 
     # --- 配信チェーンのチェック ---
     if src_name in UNPUBLISHED:
@@ -199,10 +318,12 @@ def main_hook():
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PostToolUse",
             "additionalContext":
-                "ポケットカードの配信チェーンに残作業があります:\n"
+                "ポケットカードに残作業があります:\n"
                 + "\n".join("  ・" + n for n in notices)
-                + "\n同じターンで build.py の実行と push まで完走してください"
-                  "（push は dangerouslyDisableSandbox: true で）。",
+                + "\n配信チェーン（build.py →実機確認→ commit && push、push は "
+                  "dangerouslyDisableSandbox: true で）は同じターンで完走してください。"
+                  "フォント下限・表の指摘は CLAUDE.md「カードの内容の原則」によるもので、"
+                  "新規・編集中のカードでは直し、既存カードは先生の指示があるときだけ直します。",
         }}, ensure_ascii=False))
     return 0
 
