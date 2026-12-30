@@ -1,5 +1,5 @@
 /* 自動生成 — 編集しないこと。build.py が _sw.template.js から生成する。 */
-var CACHE = 'pocket-cards-2b46439d8cdd';
+var CACHE = 'pocket-cards-83a0695918ff';
 
 var ASSETS = [
   "./",
@@ -30,6 +30,7 @@ var ASSETS = [
   "./cards/hypothermia.html",
   "./cards/vv-ecmo.html",
   "./cards/em-board-cases.html",
+  "./cards/candida-glabrata.html",
   "./cards/respiratory-mechanics.html",
   "./cards/ncse-eeg-trainer.html"
 ];

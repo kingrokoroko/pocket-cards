@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<link rel="manifest" href="../app.webmanifest">
+<meta name="theme-color" content="#0e7c86" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10141b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Candida glabrata ― 耐性・増量・β-Dグルカン</title>
+<style>
+  :root {
+    font-size: 24px;
+    --bg: #eef1f5;
+    --surface: #ffffff;
+    --surface-2: #f5f7fa;
+    --ink: #1a2230;
+    --ink-2: #45526a;
+    --ink-3: #6b7890;
+    --line: #dde3ec;
+    --line-strong: #c6cfdd;
+    --accent: #1f6fa8;
+    --accent-soft: #dceaf5;
+    --good: #2f8f5b;
+    --good-soft: #e3f3ea;
+    --mod: #b9791a;
+    --mod-soft: #f6ecd8;
+    --bad: #c0392b;
+    --bad-soft: #f7e2df;
+    --warn-bg: #fdf3e5;
+    --warn-line: #e7c48a;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(20,30,50,.05), 0 4px 16px rgba(20,30,50,.05);
+    --sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10141b; --surface: #191f29; --surface-2: #1f2732;
+      --ink: #e7ecf3; --ink-2: #aeb9ca; --ink-3: #8795ab;
+      --line: #2a323f; --line-strong: #38424f;
+      --accent: #5aa6da; --accent-soft: #14293a;
+      --good: #56c188; --good-soft: #16311f;
+      --mod: #e0a94a; --mod-soft: #33290f;
+      --bad: #e8776a; --bad-soft: #38191a;
+      --warn-bg: #2c220f; --warn-line: #6b5121;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10141b; --surface: #191f29; --surface-2: #1f2732;
+    --ink: #e7ecf3; --ink-2: #aeb9ca; --ink-3: #8795ab;
+    --line: #2a323f; --line-strong: #38424f;
+    --accent: #5aa6da; --accent-soft: #14293a;
+    --good: #56c188; --good-soft: #16311f;
+    --mod: #e0a94a; --mod-soft: #33290f;
+    --bad: #e8776a; --bad-soft: #38191a;
+    --warn-bg: #2c220f; --warn-line: #6b5121;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f5; --surface: #ffffff; --surface-2: #f5f7fa;
+    --ink: #1a2230; --ink-2: #45526a; --ink-3: #6b7890;
+    --line: #dde3ec; --line-strong: #c6cfdd;
+    --accent: #1f6fa8; --accent-soft: #dceaf5;
+    --good: #2f8f5b; --good-soft: #e3f3ea;
+    --mod: #b9791a; --mod-soft: #f6ecd8;
+    --bad: #c0392b; --bad-soft: #f7e2df;
+    --warn-bg: #fdf3e5; --warn-line: #e7c48a;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { padding: 16px 16px 40px; max-width: 760px; margin: 0 auto; }
+
+  /* --- 補助テキスト（階層を残すため小さくしてよい。16px 下限） --- */
+  .note, .cap, .label, .sub, .badge, .tag, .meta, .src { font-size: .7rem; line-height: 1.5; }
+
+  header.head {
+    border-bottom: 3px solid var(--ink); padding-bottom: 12px; margin-bottom: 4px;
+  }
+  .eyebrow { letter-spacing: .12em; color: var(--accent); font-weight: 800; }
+  h1 { font-size: clamp(1.15rem, 5.2vw, 1.4rem); margin: 4px 0 0; letter-spacing: -.01em; line-height: 1.3; }
+  .head .sub { color: var(--ink-3); margin-top: 6px; }
+
+  .lede {
+    background: var(--surface); border: 1px solid var(--line);
+    border-left: 6px solid var(--accent); border-radius: var(--radius);
+    padding: 14px 16px; margin: 18px 0 24px; box-shadow: var(--shadow);
+  }
+  .lede ol { margin: 0; padding-left: 1.15em; }
+  .lede li + li { margin-top: 10px; }
+  .lede b { color: var(--accent); }
+
+  section { margin: 30px 0; }
+  .sec-title {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 12px;
+    font-size: clamp(1rem, 4.4vw, 1.12rem); line-height: 1.35;
+  }
+  .sec-num {
+    flex: none; width: 34px; height: 34px; border-radius: 9px;
+    display: grid; place-items: center; font-weight: 800;
+    background: var(--accent); color: #fff;
+  }
+  @media (prefers-color-scheme: dark) { .sec-num { color: #0a1a26; } }
+  :root[data-theme="dark"] .sec-num { color: #0a1a26; }
+  :root[data-theme="light"] .sec-num { color: #fff; }
+
+  .fig {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 14px; margin: 0 0 12px;
+  }
+  .fig + .fig { margin-top: 12px; }
+  .fig .cap { color: var(--ink-3); margin: 10px 0 0; }
+  .fig svg { display: block; width: 100%; height: auto; }
+
+  /* --- 横棒（耐性率） --- */
+  .bars { display: grid; gap: 12px; }
+  .bar-row .label { color: var(--ink-2); font-weight: 700; display: block; margin-bottom: 4px; }
+  .bar-track { position: relative; height: 34px; background: var(--surface-2);
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .bar-fill { position: absolute; inset: 0 auto 0 0; display: flex; align-items: center;
+    padding-left: 10px; color: #fff; font-weight: 800; }
+  .bar-fill.v-flcz { width: 8.1%; min-width: 90px; background: var(--mod); }
+  .bar-fill.v-mcfg { width: 1.7%; min-width: 90px; background: var(--good); }
+  .bar-fill.v-jp   { width: 17.8%; min-width: 150px; background: var(--bad); }
+  @media (prefers-color-scheme: dark) { .bar-fill { color: #0d1218; } }
+  :root[data-theme="dark"] .bar-fill { color: #0d1218; }
+  :root[data-theme="light"] .bar-fill { color: #fff; }
+
+  /* --- 分岐（フロー） --- */
+  .flow { display: grid; gap: 0; }
+  .node {
+    border: 2px solid var(--line-strong); border-radius: 10px;
+    padding: 10px 13px; background: var(--surface-2);
+  }
+  .node.q { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .node.go { border-color: var(--good); background: var(--good-soft); }
+  .node.stop { border-color: var(--bad); background: var(--bad-soft); }
+  .node.hold { border-color: var(--mod); background: var(--mod-soft); }
+  .node b { display: block; }
+  .arrow {
+    justify-self: center; width: 0; height: 0; margin: 7px 0;
+    border-left: 9px solid transparent; border-right: 9px solid transparent;
+    border-top: 12px solid var(--line-strong);
+  }
+  .branch { display: grid; gap: 10px; }
+  .branch > div { display: grid; }
+  .branch .label { color: var(--ink-3); font-weight: 800; margin-bottom: 5px; }
+
+  /* --- 対比（2枚並べ） --- */
+  .duo { display: grid; gap: 12px; }
+  .duo .box { border: 2px solid var(--line-strong); border-radius: 10px; padding: 11px 13px; }
+  .duo .box.a { border-color: var(--accent); background: var(--accent-soft); }
+  .duo .box.b { border-color: var(--bad); background: var(--bad-soft); }
+  .duo .label { display: block; font-weight: 800; margin-bottom: 4px; color: var(--ink-2); }
+  .duo .big { font-weight: 800; }
+
+  /* --- 優先順位の階段 --- */
+  .rank { display: grid; gap: 10px; counter-reset: r; }
+  .rank > li { list-style: none; display: grid; grid-template-columns: 38px 1fr; gap: 11px;
+    align-items: start; border-left: 6px solid var(--line-strong); padding: 8px 0 8px 11px; }
+  .rank > li::before {
+    counter-increment: r; content: counter(r);
+    width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 800; background: var(--surface-2); border: 2px solid var(--line-strong);
+  }
+  .rank > li.hi { border-left-color: var(--bad); }
+  .rank > li.hi::before { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .rank > li.mid { border-left-color: var(--mod); }
+  .rank > li.mid::before { background: var(--mod-soft); border-color: var(--mod); color: var(--mod); }
+  .rank > li.lo { border-left-color: var(--ink-3); }
+  .rank .note { color: var(--ink-3); display: block; margin-top: 3px; }
+
+  /* --- 薬剤カード（国内用量） --- */
+  .drug { border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px;
+    background: var(--surface-2); }
+  .drug + .drug { margin-top: 10px; }
+  .drug .label { display: block; font-weight: 800; color: var(--accent); margin-bottom: 3px; }
+  .drug .dose { font-weight: 800; }
+  .drug.ok { border-left: 6px solid var(--good); }
+  .drug.ng { border-left: 6px solid var(--bad); }
+
+  ul.clean { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  ul.clean > li { position: relative; padding-left: 20px; color: var(--ink-2); }
+  ul.clean > li::before {
+    content: ""; position: absolute; left: 4px; top: .62em;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+  }
+  ul.clean > li b { color: var(--ink); }
+
+  .warn {
+    border: 1px solid var(--warn-line); background: var(--warn-bg);
+    border-radius: 10px; padding: 11px 13px; margin-top: 12px;
+    display: grid; grid-template-columns: 26px 1fr; gap: 9px; color: var(--ink-2);
+  }
+  .warn .mk { font-weight: 800; color: var(--mod); }
+  .warn b { color: var(--ink); }
+
+  table { width: 100%; border-collapse: collapse; }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left;
+    vertical-align: top; }
+  th { background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+  td:first-child { white-space: nowrap; font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+
+  footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line);
+    color: var(--ink-3); text-align: center; }
+  footer .meta { display: block; }
+</style>
+
+<style>
+  /* ポケットカード系は --surface / 臨床アプリ系は --panel を持つ。両方に効くよう連鎖させる */
+  .pc-backbar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:8px;
+    padding:10px 14px;margin:0 0 4px;
+    background:var(--surface,var(--panel,#fff));border-bottom:1px solid var(--line,#dde3ec);
+    color:var(--accent,#0e7c86);font:600 14px/1.2 var(--sans,system-ui);
+    text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .pc-backbar:active{background:var(--surface-2,var(--panel2,#f5f7fa))}
+  .pc-backbar svg{flex:none}
+  @supports (padding-top: env(safe-area-inset-top)){
+    .pc-backbar{padding-top:calc(10px + env(safe-area-inset-top))}
+  }
+</style>
+</head>
+<body>
+<a class="pc-backbar" href="../index.html">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M15 18l-6-6 6-6"/>
+  </svg>ポケットカード一覧
+</a>
+
+<div class="wrap">
+
+<header class="head">
+  <div class="eyebrow">POCKET CARD</div>
+  <h1>Candida glabrata<br>耐性・増量・β-Dグルカン</h1>
+  <div class="sub">血液培養から C. glabrata が出たとき／増量を迷ったとき／BDG を追っているとき</div>
+</header>
+
+<div class="lede">
+  <ol>
+    <li><b>初期治療はエキノキャンディン。</b>耐性を恐れて初手からAmBに振る根拠はない。</li>
+    <li><b>増量で耐性は越えられない。</b>疑うなら増やさずクラスを変える。</li>
+    <li><b>BDGで効果判定しない。</b>終了は血液培養の陰転から数える。</li>
+  </ol>
+</div>
+
+<section>
+  <h2 class="sec-title"><span class="sec-num badge">1</span>耐性率 ― 思ったより低い</h2>
+
+  <div class="fig">
+    <div class="bars">
+      <div class="bar-row">
+        <span class="label">フルコナゾール（世界・SENTRY）</span>
+        <div class="bar-track"><div class="bar-fill v-flcz">8.1%</div></div>
+      </div>
+      <div class="bar-row">
+        <span class="label">ミカファンギン（世界・SENTRY）</span>
+        <div class="bar-track"><div class="bar-fill v-mcfg">1.7%</div></div>
+      </div>
+      <div class="bar-row">
+        <span class="label">ミカファンギン（日本・JANIS）</span>
+        <div class="bar-track"><div class="bar-fill v-jp">8.0〜17.8%</div></div>
+      </div>
+    </div>
+    <p class="cap">SENTRY は 2006–2016 の C. glabrata 2,860株。中央検査室・CLSI基準。</p>
+  </div>
+
+  <ul class="clean">
+    <li>「glabrata＝耐性」は誇張。ただし<b>エキノキャンディン耐性株の大半はこの菌</b>（FKS変異を持つ耐性株70株中51株）。頻度は低いが、起こるならこの菌。</li>
+    <li>最大の危険因子は<b>先行エキノキャンディン曝露（FKS変異のOR 19.6）</b>。</li>
+    <li>ただし米国の人口ベースでは<b>非感性例の59%に曝露歴がない</b>＝施設内伝播がありうる。</li>
+  </ul>
+
+  <div class="warn">
+    <span class="mk">!</span>
+    <div><b>日本の数値をそのまま比べない。</b>JANIS は菌株を集めず各院の報告値を集計し、試験法が施設ごとに違い、分離株の約3割しか感受性試験をしていない。中央測定の韓国は1.4%でSENTRYとほぼ一致する。<b>判断は自施設のアンチバイオグラムで。</b></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec-title"><span class="sec-num badge">2</span>感受性報告書の落とし穴</h2>
+
+  <div class="fig">
+    <svg viewBox="0 0 340 158" role="img" aria-label="フルコナゾールMICの判定が基準で割れることを示す数直線">
+      <text x="0" y="13" font-size="13" font-weight="700" fill="currentColor">フルコナゾール MIC（µg/mL）</text>
+      <!-- CLSI -->
+      <text x="0" y="40" font-size="13" font-weight="700" fill="currentColor">CLSI</text>
+      <rect x="48" y="28" width="196" height="20" rx="4" fill="#b9791a" opacity=".85"/>
+      <rect x="244" y="28" width="96" height="20" rx="4" fill="#c0392b" opacity=".9"/>
+      <text x="80" y="42" font-size="12" font-weight="700" fill="#fff">SDD ≤32</text>
+      <text x="264" y="42" font-size="12" font-weight="700" fill="#fff">R ≥64</text>
+      <!-- EUCAST -->
+      <text x="0" y="78" font-size="13" font-weight="700" fill="currentColor">EUCAST</text>
+      <rect x="48" y="66" width="128" height="20" rx="4" fill="#1f6fa8" opacity=".85"/>
+      <rect x="176" y="66" width="164" height="20" rx="4" fill="#c0392b" opacity=".9"/>
+      <text x="68" y="80" font-size="12" font-weight="700" fill="#fff">I（野生型は全部ここ）</text>
+      <text x="238" y="80" font-size="12" font-weight="700" fill="#fff">R &gt;16</text>
+      <!-- MIC 32 marker -->
+      <line x1="208" y1="22" x2="208" y2="98" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle cx="208" cy="104" r="4" fill="currentColor"/>
+      <text x="150" y="126" font-size="14" font-weight="800" fill="currentColor">MIC 32 の位置</text>
+      <text x="150" y="146" font-size="13" fill="currentColor">CLSI は SDD／EUCAST は R</text>
+    </svg>
+    <p class="cap">EUCAST は S を ≤0.001 に置き、脚注で「C. glabrata の野生型集団全体が I」と明記している。</p>
+  </div>
+
+  <ul class="clean">
+    <li><b>同じ MIC 32 が、検査室の採用基準で正反対になる。</b>自施設がどちらで報告しているかを知らないと読み違える。</li>
+    <li><b>カスポファンギンのMICは読まない。</b>CLSIのCAS耐性基準はFKS変異の検出で<b>特異度3%</b>＝耐性と出てもほぼ偽耐性。EUCASTは施設間のばらつきを理由にBP自体を設定していない。</li>
+    <li>エキノキャンディンの感受性は<b>ミカファンギンかアニデュラファンギンで判定する</b>。</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="sec-title"><span class="sec-num badge">3</span>初期治療と step-down</h2>
+
+  <div class="fig">
+    <div class="flow">
+      <div class="node q">血液培養から C. glabrata</div>
+      <div class="arrow"></div>
+      <div class="node go"><b>エキノキャンディンで開始</b>ミカファンギン 100 mg/日、またはカスポファンギン 初日70 mg→50 mg/日</div>
+      <div class="arrow"></div>
+      <div class="node q">3つとも満たすか<br>①臨床的に安定 ②血液培養が陰転 ③分離株がフルコナゾール感性</div>
+    </div>
+    <div class="arrow"></div>
+    <div class="branch">
+      <div>
+        <span class="label">3つとも満たす</span>
+        <div class="node go"><b>フルコナゾールへ step-down</b>800 mg/日（12 mg/kg/日）</div>
+      </div>
+      <div>
+        <span class="label">1つでも欠ける</span>
+        <div class="node hold"><b>エキノキャンディンを続ける</b>感性が確認できない株で内服へ落とさない</div>
+      </div>
+    </div>
+    <p class="cap">IDSA の初期治療＝エキノキャンディンは strong recommendation／moderate-quality evidence。耐性率を理由に初手を変える段階ではない。</p>
+  </div>
+
+  <ul class="clean">
+    <li><b>step-down 先をボリコナゾールにしない。</b>この菌のアゾール耐性は PDR1 経由でクラス全体に及ぶので、フルコナゾールが効かない株はボリコナゾールも効かない。</li>
+    <li><b>リポソームAmB は 3〜5 mg/kg/日</b>。腎機能・K・Mg を見ながら使う。</li>
+  </ul>
+
+  <div class="warn">
+    <span class="mk">!</span>
+    <div><b>エキノキャンディンが届かない3カ所 ― 尿路・眼内・中枢神経。</b>IDSA はこの3つにエキノキャンディンを推奨していない（尿中濃度が低く、硝子体・髄液への移行も乏しい）。<b>C. glabrata がこの3カ所に来たら、感性ならフルコナゾール高用量、耐性ならリポソームAmB（中枢神経・眼内はフルシトシン併用を考える）。</b>「血流は効いているから同じ薬で」が最も危ない。</div>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec-title"><span class="sec-num badge">4</span>増量で押すか、クラスを変えるか</h2>
+
+  <div class="fig">
+    <div class="flow">
+      <div class="node q">エキノキャンディンで改善しない／MICが高い</div>
+      <div class="arrow"></div>
+      <div class="node q">先行エキノキャンディン曝露があるか</div>
+    </div>
+    <div class="arrow"></div>
+    <div class="branch">
+      <div>
+        <span class="label">あり → FKS変異を前提に動く</span>
+        <div class="node stop"><b>増量しない</b>リポソームAmBへクラス変更</div>
+      </div>
+      <div>
+        <span class="label">なし → 感受性と病巣を疑う</span>
+        <div class="node hold"><b>増量より先に</b>CVカテ抜去・膿瘍・眼内炎・心内膜炎を探す</div>
+      </div>
+    </div>
+    <p class="cap">変異型で反応は分かれるが、臨床で変異型を知る手段はない＝増量に賭けない。</p>
+  </div>
+
+  <div class="fig">
+    <div class="duo">
+      <div class="box b">
+        <span class="label">フルコナゾール ― 増量は成立しない</span>
+        <div>SDD 800 mg の根拠は<b>算術と動物PDだけ</b>。C. glabrata で800 mgを前向きに検証した試験は存在せず、実データは n=20 の症例集積のみ。臨床では<b>AUC/MICが生存と相関しなかった</b>。</div>
+      </div>
+      <div class="box b">
+        <span class="label">アゾールを変えても逃げられない</span>
+        <div>機序は <b>PDR1 の機能獲得変異 → 排出ポンプ過剰発現</b>で、アゾールを広く基質にする。FLCZ耐性株は<b>ボリコナゾールでほぼ全例 non-wild-type</b>、ポサコナゾールも約7〜9割。</div>
+      </div>
+      <div class="box a">
+        <span class="label">ミカファンギン ― 天井が低い</span>
+        <div>FKS変異株は必要曝露が<b>3〜45倍</b>。<b>ヒト100 mg/日で届くのは MIC 0.5 mg/L まで</b>。増量RCTは2本とも上乗せを示していない（CAS 150 mg 77.9% vs 71.6%／MCFG 150 mg 71.4% vs 100 mg 76.4%）。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="warn">
+    <span class="mk">!</span>
+    <div>IDSA が書く「高用量フルコナゾール800 mg」は<b>step-downの文脈</b>で、<b>感受性が確認された株に限る</b>という限定付き。strong recommendation だが <b>low-quality evidence</b>。耐性株への増量戦略ではない。</div>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec-title"><span class="sec-num badge">5</span>国内で増量できるのは1剤だけ</h2>
+
+  <div class="fig">
+    <div class="drug ok">
+      <span class="label">ファンガード（ミカファンギン）</span>
+      <div><span class="dose">1日300 mg（力価）まで増量可</span>。「重症又は難治性カンジダ症には症状に応じて増量できる」と添付文書にある。体重50 kg以下は6 mg/kg/日を超えない。</div>
+    </div>
+    <div class="drug ng">
+      <span class="label">ジフルカン（フルコナゾール）</span>
+      <div><span class="dose">カンジダ症は成人50〜100 mg/日のみ。増量規定が存在しない。</span>「400 mgまで増量できる」は<b>クリプトコッカス症の段落にだけ</b>あり、400 mgは造血幹細胞移植の予防用量。<b>800 mgはもちろん、カンジダ血症への400 mgも文言上は用量範囲外。</b></div>
+    </div>
+    <div class="drug ng">
+      <span class="label">カンサイダス（カスポファンギン）</span>
+      <div>成人は初日70 mg→2日目以降50 mg。<span class="dose">成人に一般的な増量規定はない</span>（70 mg継続はリファンピシン等との併用時のみ）。</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec-title"><span class="sec-num badge">6</span>増量の副作用 ― 見る順番</h2>
+
+  <ol class="rank">
+    <li class="hi"><b>フルコナゾールのCYP阻害</b>
+      <span class="note">ここだけ用量依存が確実。2C9（ワルファリン・フェニトイン）、2C19（クロピドグレル活性化阻害）、3A4は高用量ほど強まる（タクロリムス・スタチン・アミオダロン・ミダゾラム）。半減期約30時間で、中止後も数日効く。増量するなら肝酵素より先に併用薬リストを見る。</span></li>
+    <li class="mid"><b>QT延長薬との併用</b>
+      <span class="note">単剤の寄与は小さい（1200 mg/日で QTc +10.1 ms、&gt;500 ms は125例中1例）。実務的な教訓は、ベースラインで QTc&gt;500 ms だった7例中6例が、電解質補正と併用薬の整理だけで改善したこと。</span></li>
+    <li class="lo"><b>肝障害</b>
+      <span class="note">用量依存性は示されていない。ICUで6 mg/kg以上 46.9% vs 未満 55%（P=0.20）。ただし両群とも半数前後が該当＝ICUでは用量と無関係に肝酵素が上がる。</span></li>
+    <li class="lo"><b>エキノキャンディンは用量依存毒性がほぼない</b>
+      <span class="note">CAS 150 mg/日で有害事象は標準量と同等（静脈炎・ALP・AST上昇はむしろ高用量群で少ない）。ラット肝腫瘍を理由に適応を制限しているのはEUだけで、米国と日本に同等の制限はない。数か月の高用量投与を避ける根拠にはなる。</span></li>
+  </ol>
+</section>
+
+<section>
+  <h2 class="sec-title"><span class="sec-num badge">7</span>β-Dグルカンで効果判定しない</h2>
+
+  <div class="fig">
+    <svg viewBox="0 0 340 130" role="img" aria-label="血液培養陰転とBDG陰転の時間差">
+      <line x1="10" y1="92" x2="330" y2="92" stroke="currentColor" stroke-width="2"/>
+      <line x1="62" y1="86" x2="62" y2="98" stroke="currentColor" stroke-width="2"/>
+      <line x1="132" y1="86" x2="132" y2="98" stroke="currentColor" stroke-width="2"/>
+      <line x1="318" y1="86" x2="318" y2="98" stroke="currentColor" stroke-width="2"/>
+      <rect x="62" y="64" width="70" height="18" rx="4" fill="#2f8f5b" opacity=".9"/>
+      <text x="70" y="77" font-size="12" font-weight="700" fill="#fff">治療2週間</text>
+      <rect x="62" y="40" width="256" height="18" rx="4" fill="#c0392b" opacity=".85"/>
+      <text x="70" y="53" font-size="12" font-weight="700" fill="#fff">BDGは陽性のまま（中央値48日）</text>
+      <text x="22" y="112" font-size="13" font-weight="700" fill="currentColor">培養陰転</text>
+      <text x="108" y="112" font-size="13" font-weight="700" fill="currentColor">終了</text>
+      <text x="268" y="112" font-size="13" font-weight="700" fill="currentColor">BDG陰転</text>
+      <text x="10" y="18" font-size="13" font-weight="700" fill="currentColor">治療を終える時点で、BDGはまだ陽性</text>
+    </svg>
+    <p class="cap">IDSA の治療期間は「血流からの消失が確認され、症状が消退してから2週間」。BDG は条件に入っていない。</p>
+  </div>
+
+  <ul class="clean">
+    <li><b>IDSA の番号付き推奨文に BDG は一度も登場しない。</b>唯一の言及は診断節の地の文「低下は治療反応と相関する<b>かもしれない</b>」。小児では明示的に否定されている。</li>
+    <li><b>1週間のBDG低下は中央値 0</b>（侵襲性カンジダ症40例）。初回値も早期変化も6週・12週の失敗や死亡を予測しなかった。</li>
+    <li><b>奏効していても16%は下がらず、退院時に3割強が未低下。</b></li>
+    <li><b>「PPV 90%」の罠。</b>肯定側の研究の治療成功率はもともと85%。何も測らずに「成功する」と言っても85%当たるので、<b>上乗せは5ポイント</b>。成功群の平均低下も573→499でわずか74 pg/mL。</li>
+  </ul>
+
+  <div class="warn">
+    <span class="mk">!</span>
+    <div><b>「C. glabrata はBDGが上がりにくい」は誤り。</b>感度は glabrata 0.74 ≒ albicans 0.73、平均値も356 vs 345 pg/mL とほぼ同じ。低いのは parapsilosis 0.63 と auris 0.51。使いにくいのは菌種のせいではなく<b>動態の遅さと個人差</b>のせい。</div>
+  </div>
+
+  <div class="warn">
+    <span class="mk">!</span>
+    <div><b>測定系が非互換。</b>Fungitell は陽性 ≥80 pg/mL（発色性基質法）、β-グルカンテストワコーは<b>カットオフ11 pg/mL</b>（比濁時間分析法）。<b>国際論文の80や416 pg/mLを院内値に当てはめられず、測定系をまたいだ経時比較もできない。</b>ICU・術後・移植は偽陽性要因（セルロース膜透析、アルブミン・免疫グロブリン製剤、術中ガーゼ、一部β-ラクタム、グラム陰性菌血症、粘膜障害）が集積し、肝移植では特異度65%・PPV 17%。</div>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec-title"><span class="sec-num badge">8</span>代わりに見るもの</h2>
+  <div class="fig">
+    <ul class="clean">
+      <li><b>血液培養を連日または隔日で出し、陰転を確認する</b>（治療期間はここが起点）</li>
+      <li><b>眼底検査</b>（IDSAは全カンジダ血症に推奨）</li>
+      <li><b>感染巣の画像</b>（腹腔内膿瘍・心内膜炎・脊椎炎）</li>
+      <li><b>中心静脈カテーテルの抜去</b></li>
+      <li>解熱・循環動態・炎症反応の推移</li>
+    </ul>
+    <p class="cap">BDG に使い道があるとすれば、治療終了の判断ではなく「上昇したら再燃を疑う」監視（再燃時の感度80%）。ただし前向きには検証されていない。</p>
+  </div>
+</section>
+
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>出典</th><th>FLCZ 耐性</th><th>EC 耐性</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>SENTRY 世界</td><td>8.1%</td><td>MCFG 1.7%</td></tr>
+    <tr><td>米国 人口ベース</td><td>―</td><td>非感性 6.0%</td></tr>
+    <tr><td>韓国 多施設</td><td>5.7%</td><td>1.4%</td></tr>
+    <tr><td>日本 JANIS</td><td>&lt;9%</td><td>MCFG 8.0〜17.8%</td></tr>
+  </tbody>
+</table>
+</div>
+
+<footer>
+  <span class="meta">根拠と出典は Obsidian の文献ノート（侵襲性カンジダ症・34件）に分けて置いてある。</span>
+  <span class="meta">2026-12 作成／EUCAST v12.1・IDSA 2016・PMDA添付文書を原文で確認</span>
+</footer>
+
+</div>
+<script>
+if ('serviceWorker' in navigator) {
+  addEventListener('load', function () {
+    navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
