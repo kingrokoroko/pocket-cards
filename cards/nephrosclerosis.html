@@ -203,7 +203,7 @@
   .figure + .figure, .card + .figure, .figure + .card { margin-top: 12px; }
   .figure svg { width: 100%; height: auto; display: block; }
   .figure svg text { font-family: var(--sans); }
-  .fig-cap { font-size: .78rem; color: var(--ink-3); margin: 10px 0 0; line-height: 1.65; }
+  .fig-cap { font-size: 1rem; color: var(--ink-3); margin: 10px 0 0; line-height: 1.65; }
   .fig-cap b { color: var(--ink-2); }
 
   .mini-h { font-size: .8rem; font-weight: 700; color: var(--ink); margin: 0 0 9px; letter-spacing: .01em; }
@@ -291,144 +291,120 @@
 
     <div class="figure" style="margin-top:12px;">
       <p class="mini-h">模式図①　圧-利尿曲線（pressure-natriuresis）の右方シフト</p>
-      <svg viewBox="0 0 600 330" role="img" aria-label="腎硬化症では圧-利尿曲線が右方シフトし、同じNa排泄に高い血圧を要する">
+      <svg viewBox="0 0 360 352" role="img" aria-label="腎硬化症では圧-利尿曲線が右方シフトし、同じNa排泄に高い血圧を要する">
         <defs>
-          <marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/>
           </marker>
-          <marker id="ah1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <marker id="ah1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--mild)"/>
           </marker>
         </defs>
 
-        <!-- 軸 -->
-        <line x1="70" y1="270" x2="578" y2="270" stroke="var(--line-strong)" stroke-width="1.5"/>
-        <line x1="70" y1="270" x2="70" y2="28" stroke="var(--line-strong)" stroke-width="1.5"/>
-        <text x="324" y="302" text-anchor="middle" font-size="12" fill="var(--ink-3)">平均動脈圧（mmHg）</text>
-        <text x="24" y="150" text-anchor="middle" font-size="12" fill="var(--ink-3)" transform="rotate(-90 24 150)">尿中Na排泄量</text>
+        <line x1="56" y1="226" x2="348" y2="226" stroke="var(--line-strong)" stroke-width="1.8"/>
+        <line x1="56" y1="226" x2="56" y2="26" stroke="var(--line-strong)" stroke-width="1.8"/>
+        <text x="202" y="282" text-anchor="middle" font-size="20" fill="var(--ink-3)">平均動脈圧 mmHg</text>
+        <text x="22" y="126" text-anchor="middle" font-size="20" fill="var(--ink-3)" transform="rotate(-90 22 126)">尿中Na排泄</text>
 
-        <!-- 目盛 -->
-        <g font-size="11" fill="var(--ink-3)" text-anchor="middle">
-          <line x1="152" y1="270" x2="152" y2="275" stroke="var(--line-strong)"/><text x="152" y="288">80</text>
-          <line x1="233" y1="270" x2="233" y2="275" stroke="var(--line-strong)"/><text x="233" y="288">100</text>
-          <line x1="315" y1="270" x2="315" y2="275" stroke="var(--line-strong)"/><text x="315" y="288">120</text>
-          <line x1="397" y1="270" x2="397" y2="275" stroke="var(--line-strong)"/><text x="397" y="288">140</text>
-          <line x1="478" y1="270" x2="478" y2="275" stroke="var(--line-strong)"/><text x="478" y="288">160</text>
+        <g font-size="20" fill="var(--ink-3)" text-anchor="middle">
+          <line x1="96" y1="226" x2="96" y2="233" stroke="var(--line-strong)"/><text x="96" y="252">80</text>
+          <line x1="150" y1="226" x2="150" y2="233" stroke="var(--line-strong)"/><text x="150" y="252">100</text>
+          <line x1="204" y1="226" x2="204" y2="233" stroke="var(--line-strong)"/><text x="204" y="252">120</text>
+          <line x1="258" y1="226" x2="258" y2="233" stroke="var(--line-strong)"/><text x="258" y="252">140</text>
+          <line x1="312" y1="226" x2="312" y2="233" stroke="var(--line-strong)"/><text x="312" y="252">160</text>
         </g>
 
-        <!-- Na摂取量ライン -->
-        <line x1="70" y1="150" x2="578" y2="150" stroke="var(--ink-3)" stroke-width="1.2" stroke-dasharray="5 4"/>
-        <text x="576" y="142" text-anchor="end" font-size="11" fill="var(--ink-3)">Na摂取量（定常状態では排泄＝摂取）</text>
+        <line x1="56" y1="120" x2="348" y2="120" stroke="var(--ink-3)" stroke-width="1.4" stroke-dasharray="6 5"/>
+        <text x="62" y="110" font-size="20" fill="var(--ink-3)">Na摂取量</text>
 
-        <!-- 正常曲線 -->
-        <path d="M 110,266 C 195,265 218,220 233,160 C 248,100 278,52 358,44" fill="none" stroke="var(--mild)" stroke-width="2.6"/>
-        <text x="352" y="70" font-size="12" fill="var(--mild)" font-weight="700">正常腎</text>
+        <path d="M 92,222 C 132,221 145,190 150,122 C 155,66 168,42 198,36" fill="none" stroke="var(--mild)" stroke-width="3"/>
+        <text x="202" y="48" font-size="21" fill="var(--mild)" font-weight="700">正常腎</text>
 
-        <!-- 腎硬化症曲線 -->
-        <path d="M 110,268 C 250,266 322,246 397,186 C 452,141 505,112 574,100" fill="none" stroke="var(--sev)" stroke-width="2.6"/>
-        <text x="500" y="86" font-size="12" fill="var(--sev)" font-weight="700" text-anchor="middle">腎硬化症</text>
-        <text x="500" y="70" font-size="10.5" fill="var(--ink-3)" text-anchor="middle">ネフロン数↓・線維化</text>
+        <path d="M 92,224 C 190,223 252,198 300,120 C 318,90 332,66 348,48" fill="none" stroke="var(--sev)" stroke-width="3"/>
+        <text x="262" y="84" text-anchor="middle" font-size="21" fill="var(--sev)" font-weight="700">腎硬化症</text>
 
-        <!-- 交点 -->
-        <circle cx="240" cy="150" r="4.5" fill="var(--mild)"/>
-        <line x1="240" y1="150" x2="240" y2="270" stroke="var(--mild)" stroke-width="1" stroke-dasharray="3 3"/>
-        <circle cx="436" cy="150" r="4.5" fill="var(--sev)"/>
-        <line x1="436" y1="150" x2="436" y2="270" stroke="var(--sev)" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="150" y1="120" x2="150" y2="226" stroke="var(--mild)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <line x1="300" y1="120" x2="300" y2="226" stroke="var(--sev)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <circle cx="150" cy="120" r="5.5" fill="var(--mild)"/>
+        <circle cx="300" cy="120" r="5.5" fill="var(--sev)"/>
+        <text x="157" y="208" font-size="20" fill="var(--mild)" font-weight="700">≈100</text>
+        <text x="293" y="208" text-anchor="end" font-size="20" fill="var(--sev)" font-weight="700">≈150</text>
 
-        <!-- 右方シフト矢印 -->
-        <line x1="262" y1="212" x2="410" y2="212" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ah1)"/>
-        <text x="336" y="204" text-anchor="middle" font-size="11.5" fill="var(--accent)" font-weight="700">右方シフト</text>
+        <line x1="160" y1="146" x2="292" y2="146" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#ah1)"/>
+        <text x="226" y="136" text-anchor="middle" font-size="20" fill="var(--accent)" font-weight="700">右方シフト</text>
 
-        <!-- 利尿薬・食塩制限の矢印 -->
-        <line x1="424" y1="122" x2="330" y2="122" stroke="var(--mild)" stroke-width="1.8" marker-end="url(#ah1b)"/>
-        <text x="378" y="113" text-anchor="middle" font-size="11.5" fill="var(--mild)" font-weight="700">利尿薬・食塩制限</text>
-
-        <!-- 平衡血圧の注釈 -->
-        <text x="240" y="255" text-anchor="middle" font-size="11" fill="var(--mild)" font-weight="700">≈100</text>
-        <text x="436" y="255" text-anchor="middle" font-size="11" fill="var(--sev)" font-weight="700">≈150</text>
+        <rect x="6" y="298" width="348" height="48" rx="10" fill="var(--mild-soft)" stroke="var(--mild)" stroke-width="1.4"/>
+        <line x1="86" y1="322" x2="30" y2="322" stroke="var(--mild)" stroke-width="2.6" marker-end="url(#ah1b)"/>
+        <text x="98" y="330" font-size="20" fill="var(--mild)" font-weight="700">利尿薬・食塩制限で左へ</text>
       </svg>
       <p class="fig-cap">
-        腎硬化症では同じNa摂取量を排泄するのに<b>より高い平均動脈圧が必要</b>になる（曲線が右へ移動）。これが食塩感受性・容量依存型高血圧の実体で、
+        腎硬化症では同じNa摂取量を排泄するのに<b>より高い平均動脈圧が必要</b>になる（曲線が右へ移動）。ネフロン数の減少と線維化が曲線を右へ押す。これが食塩感受性・容量依存型高血圧の実体で、
         <b>利尿薬と食塩制限は曲線そのものを左へ戻す＝上流の異常に直接効く</b>。一方、上流の容量が過剰な状態ではレニン分泌が抑制されているため、RAS阻害薬単剤の降圧幅は小さくなる。
       </p>
     </div>
 
     <div class="figure" style="margin-top:12px;">
       <p class="mini-h">模式図②　RAASのどこに効くか ─ 全身RASと腎内RASの乖離</p>
-      <svg viewBox="0 0 600 366" role="img" aria-label="RAASカスケード上の各降圧薬の作用点と腎内RASの独立性">
+      <svg viewBox="0 0 360 584" role="img" aria-label="RAASカスケード上の各降圧薬の作用点と腎内RASの独立性">
         <defs>
-          <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--ink-3)"/>
           </marker>
         </defs>
-        <g font-size="12" text-anchor="middle">
 
-          <!-- Row A：容量 -->
-          <rect x="20" y="24" width="200" height="40" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-          <text x="120" y="49" fill="var(--ink)" font-weight="700">細胞外液量↑・Na貯留</text>
-
-          <rect x="252" y="24" width="150" height="40" rx="9" fill="var(--mild-soft)" stroke="var(--mild)" stroke-width="1.4"/>
-          <text x="327" y="49" fill="var(--mild)" font-weight="700">利尿薬・食塩制限</text>
-          <!-- 抑制記号（⊣） -->
-          <line x1="250" y1="44" x2="226" y2="44" stroke="var(--mild)" stroke-width="2"/>
-          <line x1="226" y1="36" x2="226" y2="52" stroke="var(--mild)" stroke-width="2.6"/>
-
-          <!-- 容量 → レニン抑制 -->
-          <line x1="120" y1="64" x2="120" y2="90" stroke="var(--ink-3)" stroke-width="1.6"/>
-          <line x1="108" y1="90" x2="132" y2="90" stroke="var(--ink-3)" stroke-width="2.6"/>
-          <text x="136" y="85" font-size="10.5" fill="var(--ink-3)" text-anchor="start">レニン分泌↓</text>
-
-          <!-- Row C：全身RASカスケード -->
-          <rect x="20" y="98" width="118" height="44" rx="9" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.4" stroke-dasharray="4 3"/>
-          <text x="79" y="118" fill="var(--ink-2)" font-weight="700">レニン</text>
-          <text x="79" y="134" font-size="10.5" fill="var(--sev)" font-weight="700">腎硬化症では低値</text>
-
-          <line x1="140" y1="120" x2="166" y2="120" stroke="var(--ink-3)" stroke-width="1.6" marker-end="url(#ah2)"/>
-          <rect x="168" y="98" width="88" height="44" rx="9" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.2"/>
-          <text x="212" y="126" fill="var(--ink-2)">アンジオI</text>
-
-          <line x1="258" y1="120" x2="284" y2="120" stroke="var(--ink-3)" stroke-width="1.6" marker-end="url(#ah2)"/>
-          <text x="271" y="88" font-size="11.5" fill="var(--accent)" font-weight="700">ACEi</text>
-          <line x1="271" y1="94" x2="271" y2="112" stroke="var(--accent)" stroke-width="1.6"/>
-          <line x1="263" y1="112" x2="279" y2="112" stroke="var(--accent)" stroke-width="2.4"/>
-
-          <rect x="286" y="98" width="88" height="44" rx="9" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.2"/>
-          <text x="330" y="126" fill="var(--ink-2)">アンジオII</text>
-
-          <line x1="376" y1="120" x2="402" y2="120" stroke="var(--ink-3)" stroke-width="1.6" marker-end="url(#ah2)"/>
-          <text x="389" y="88" font-size="11.5" fill="var(--accent)" font-weight="700">ARB</text>
-          <line x1="389" y1="94" x2="389" y2="112" stroke="var(--accent)" stroke-width="1.6"/>
-          <line x1="381" y1="112" x2="397" y2="112" stroke="var(--accent)" stroke-width="2.4"/>
-
-          <rect x="404" y="98" width="88" height="44" rx="9" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.2"/>
-          <text x="448" y="126" fill="var(--ink-2)">血管収縮</text>
-
-          <text x="576" y="126" font-size="10.5" fill="var(--ink-3)" text-anchor="end">＝全身RAS</text>
-
-          <!-- AngII → アルドステロン -->
-          <line x1="330" y1="142" x2="330" y2="170" stroke="var(--ink-3)" stroke-width="1.6" marker-end="url(#ah2)"/>
-          <rect x="240" y="172" width="200" height="40" rx="9" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.2"/>
-          <text x="340" y="197" fill="var(--ink-2)">アルドステロン → MR活性化</text>
-
-          <text x="176" y="196" font-size="11.5" fill="var(--accent)" font-weight="700">MRA</text>
-          <line x1="200" y1="192" x2="228" y2="192" stroke="var(--accent)" stroke-width="1.6"/>
-          <line x1="228" y1="184" x2="228" y2="200" stroke="var(--accent)" stroke-width="2.4"/>
-
-          <!-- → Na再吸収 -->
-          <line x1="340" y1="212" x2="340" y2="236" stroke="var(--ink-3)" stroke-width="1.6" marker-end="url(#ah2)"/>
-          <rect x="230" y="238" width="230" height="38" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
-          <text x="345" y="262" fill="var(--ink)">Na再吸収↑・線維化・蛋白尿</text>
-
-          <!-- 腎内RAS -->
-          <rect x="20" y="292" width="560" height="62" rx="10" fill="var(--warn-bg)" stroke="var(--warn-line)" stroke-width="1.4" stroke-dasharray="6 4"/>
-          <text x="300" y="314" font-size="11.5" fill="var(--ink)" font-weight="700">腎内RAS：糸球体障害 → AGTが尿細管腔へ濾過 → 局所AngII産生↑</text>
-          <text x="300" y="333" font-size="11" fill="var(--ink-2)">全身レニンとは独立に回る。尿中AGT高値でeGFR低下 HR 3.52</text>
-          <text x="300" y="349" font-size="11" fill="var(--accent)" font-weight="700">→ RAS阻害薬はここにも効く＝降圧が乏しくても腎保護は成立する</text>
+        <rect x="10" y="8" width="200" height="48" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+        <text x="110" y="39" text-anchor="middle" font-size="21" fill="var(--ink)" font-weight="700">体液量↑・Na貯留</text>
+        <g stroke="var(--mild)" stroke-width="2.4">
+          <line x1="246" y1="32" x2="218" y2="32"/><line x1="218" y1="22" x2="218" y2="42" stroke-width="3.2"/>
         </g>
+        <text x="290" y="28" text-anchor="middle" font-size="20" fill="var(--mild)" font-weight="700">利尿薬</text>
+        <text x="290" y="52" text-anchor="middle" font-size="20" fill="var(--mild)" font-weight="700">食塩制限</text>
+
+        <line x1="110" y1="56" x2="110" y2="82" stroke="var(--ink-3)" stroke-width="2" marker-end="url(#ah2)"/>
+        <text x="224" y="78" font-size="20" fill="var(--ink-3)">レニン分泌↓</text>
+
+        <rect x="10" y="86" width="200" height="58" rx="10" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.6" stroke-dasharray="5 4"/>
+        <text x="110" y="112" text-anchor="middle" font-size="21" fill="var(--ink-2)" font-weight="700">レニン</text>
+        <text x="110" y="136" text-anchor="middle" font-size="20" fill="var(--sev)" font-weight="700">腎硬化症では低値</text>
+
+        <line x1="110" y1="144" x2="110" y2="170" stroke="var(--ink-3)" stroke-width="2" marker-end="url(#ah2)"/>
+
+        <rect x="10" y="172" width="200" height="44" rx="10" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.4"/>
+        <text x="110" y="201" text-anchor="middle" font-size="21" fill="var(--ink-2)">アンジオI</text>
+
+        <line x1="110" y1="216" x2="110" y2="246" stroke="var(--ink-3)" stroke-width="2" marker-end="url(#ah2)"/>
+        <line x1="96" y1="231" x2="124" y2="231" stroke="var(--accent)" stroke-width="3.2"/>
+        <line x1="124" y1="231" x2="218" y2="231" stroke="var(--accent)" stroke-width="2"/>
+        <text x="224" y="238" font-size="20" fill="var(--accent)" font-weight="700">ACEi</text>
+
+        <rect x="10" y="248" width="200" height="44" rx="10" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.4"/>
+        <text x="110" y="277" text-anchor="middle" font-size="21" fill="var(--ink-2)">アンジオII</text>
+
+        <line x1="110" y1="292" x2="110" y2="322" stroke="var(--ink-3)" stroke-width="2" marker-end="url(#ah2)"/>
+        <line x1="96" y1="307" x2="124" y2="307" stroke="var(--accent)" stroke-width="3.2"/>
+        <line x1="124" y1="307" x2="218" y2="307" stroke="var(--accent)" stroke-width="2"/>
+        <text x="224" y="314" font-size="20" fill="var(--accent)" font-weight="700">ARB</text>
+
+        <rect x="10" y="324" width="200" height="44" rx="10" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.4"/>
+        <text x="110" y="353" text-anchor="middle" font-size="21" fill="var(--ink-2)">アルドステロン</text>
+
+        <line x1="110" y1="368" x2="110" y2="398" stroke="var(--ink-3)" stroke-width="2" marker-end="url(#ah2)"/>
+        <line x1="96" y1="383" x2="124" y2="383" stroke="var(--accent)" stroke-width="3.2"/>
+        <line x1="124" y1="383" x2="218" y2="383" stroke="var(--accent)" stroke-width="2"/>
+        <text x="224" y="390" font-size="20" fill="var(--accent)" font-weight="700">MRA</text>
+
+        <rect x="10" y="400" width="200" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+        <text x="110" y="427" text-anchor="middle" font-size="21" fill="var(--ink)" font-weight="700">Na再吸収↑</text>
+        <text x="110" y="452" text-anchor="middle" font-size="20" fill="var(--ink)">線維化・蛋白尿</text>
+
+        <rect x="6" y="478" width="348" height="98" rx="10" fill="var(--warn-bg)" stroke="var(--warn-line)" stroke-width="1.6" stroke-dasharray="6 4"/>
+        <text x="180" y="506" text-anchor="middle" font-size="20" fill="var(--ink)" font-weight="700">腎内RASは全身と独立</text>
+        <text x="180" y="534" text-anchor="middle" font-size="20" fill="var(--ink-2)">尿中AGT高値でHR 3.52</text>
+        <text x="180" y="562" text-anchor="middle" font-size="20" fill="var(--accent)" font-weight="700">降圧が乏しくても腎保護</text>
       </svg>
       <p class="fig-cap">
         腎硬化症では<b>上流のレニンが抑制されている</b>ため、ACEi/ARBで遮断しても降圧幅が伸びにくい。効き目が出るのは<b>容量側（利尿薬）とMR側（MRA）</b>。
-        一方、腎局所のRASは全身レニンと独立に亢進しうるので、<b>「血圧が下がらない」＝「腎を守らない」ではない</b>。蛋白尿があれば降圧が乏しくてもRAS阻害薬は継続する。
+        腎内RASは糸球体障害でAGTが尿細管腔へ濾過され局所AngII産生が増える経路で、全身レニンと独立に亢進しうる。したがって、<b>「血圧が下がらない」＝「腎を守らない」ではない</b>。蛋白尿があれば降圧が乏しくてもRAS阻害薬は継続する。
       </p>
     </div>
 
@@ -547,44 +523,39 @@
 
     <div class="figure" style="margin-top:14px;">
       <p class="mini-h">模式図③　糸球体血行動態 ─ どの細動脈を拡げるかで意味が変わる</p>
-      <svg viewBox="0 0 600 290" role="img" aria-label="輸入細動脈と輸出細動脈に対するCa拮抗薬とRAS阻害薬の作用点">
+      <svg viewBox="0 0 360 302" role="img" aria-label="輸入細動脈と輸出細動脈に対するCa拮抗薬とRAS阻害薬の作用点">
         <defs>
-          <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"/>
           </marker>
         </defs>
 
-        <!-- 薬剤ラベル（上段） -->
-        <text x="140" y="30" text-anchor="middle" font-size="12.5" fill="var(--ink)" font-weight="700">DHP系Ca拮抗薬</text>
-        <text x="140" y="47" text-anchor="middle" font-size="11" fill="var(--ink-3)">アムロジピン等</text>
-        <line x1="140" y1="56" x2="140" y2="112" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ah3)"/>
+        <text x="86" y="26" text-anchor="middle" font-size="20" fill="var(--ink)" font-weight="700">DHP系Ca拮抗薬</text>
+        <text x="86" y="50" text-anchor="middle" font-size="20" fill="var(--ink-3)">アムロジピン</text>
+        <line x1="86" y1="62" x2="86" y2="104" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#ah3)"/>
 
-        <text x="462" y="30" text-anchor="middle" font-size="12.5" fill="var(--ink)" font-weight="700">RAS阻害薬</text>
-        <text x="462" y="47" text-anchor="middle" font-size="11" fill="var(--ink-3)">ACEi・ARB</text>
-        <line x1="462" y1="56" x2="462" y2="112" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#ah3)"/>
+        <text x="276" y="26" text-anchor="middle" font-size="20" fill="var(--ink)" font-weight="700">RAS阻害薬</text>
+        <text x="276" y="50" text-anchor="middle" font-size="20" fill="var(--ink-3)">ACEi・ARB</text>
+        <line x1="276" y1="62" x2="276" y2="104" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#ah3)"/>
 
-        <!-- 輸入細動脈（太い） -->
-        <line x1="30" y1="140" x2="242" y2="140" stroke="var(--accent)" stroke-width="20" stroke-linecap="round" opacity=".55"/>
-        <text x="136" y="180" text-anchor="middle" font-size="12" fill="var(--ink)" font-weight="700">輸入細動脈</text>
+        <text x="180" y="92" text-anchor="middle" font-size="20" fill="var(--ink-2)" font-weight="700">糸球体</text>
 
-        <!-- 糸球体 -->
-        <circle cx="300" cy="140" r="44" fill="var(--surface-2)" stroke="var(--ink-2)" stroke-width="2.4"/>
-        <path d="M 272,126 q 14,-16 28,0 q 14,16 28,0 M 272,146 q 14,-16 28,0 q 14,16 28,0 M 272,164 q 14,-16 28,0 q 14,16 28,0"
+        <line x1="14" y1="132" x2="150" y2="132" stroke="var(--accent)" stroke-width="22" stroke-linecap="round" opacity=".5"/>
+        <circle cx="180" cy="132" r="32" fill="var(--surface-2)" stroke="var(--ink-2)" stroke-width="2.6"/>
+        <path d="M 160,122 q 10,-12 20,0 q 10,12 20,0 M 160,138 q 10,-12 20,0 q 10,12 20,0 M 160,152 q 10,-12 20,0 q 10,12 20,0"
               fill="none" stroke="var(--ink-3)" stroke-width="1.8"/>
-        <text x="300" y="212" text-anchor="middle" font-size="12" fill="var(--ink)" font-weight="700">糸球体内圧</text>
+        <line x1="210" y1="132" x2="346" y2="132" stroke="var(--accent)" stroke-width="13" stroke-linecap="round" opacity=".5"/>
 
-        <!-- 輸出細動脈（細い） -->
-        <line x1="358" y1="140" x2="570" y2="140" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" opacity=".55"/>
-        <text x="464" y="180" text-anchor="middle" font-size="12" fill="var(--ink)" font-weight="700">輸出細動脈</text>
+        <text x="82" y="190" text-anchor="middle" font-size="20" fill="var(--ink)" font-weight="700">輸入細動脈</text>
+        <text x="278" y="190" text-anchor="middle" font-size="20" fill="var(--ink)" font-weight="700">輸出細動脈</text>
 
-        <!-- 説明（下段） -->
-        <text x="136" y="240" text-anchor="middle" font-size="11.5" fill="var(--ink-2)">全身血圧は下がるが</text>
-        <text x="136" y="258" text-anchor="middle" font-size="11.5" fill="var(--sev)" font-weight="700">糸球体内圧は下がりにくい</text>
+        <rect x="6" y="206" width="170" height="86" rx="10" fill="var(--sev-soft)" stroke="var(--sev)" stroke-width="1.6"/>
+        <text x="91" y="240" text-anchor="middle" font-size="20" fill="var(--ink-2)">糸球体内圧は</text>
+        <text x="91" y="270" text-anchor="middle" font-size="20" fill="var(--sev)" font-weight="700">下がりにくい</text>
 
-        <text x="464" y="240" text-anchor="middle" font-size="11.5" fill="var(--ink-2)">糸球体内圧↓ → GFR一過性↓</text>
-        <text x="464" y="258" text-anchor="middle" font-size="11.5" fill="var(--mild)" font-weight="700">＝Cr上昇は「効いている」サイン</text>
-
-        <text x="300" y="282" text-anchor="middle" font-size="11" fill="var(--ink-3)">L/N型CCB（シルニジピン等）は輸入・輸出の両方を拡張する</text>
+        <rect x="184" y="206" width="170" height="86" rx="10" fill="var(--mild-soft)" stroke="var(--mild)" stroke-width="1.6"/>
+        <text x="269" y="240" text-anchor="middle" font-size="20" fill="var(--ink-2)">糸球体内圧↓</text>
+        <text x="269" y="270" text-anchor="middle" font-size="20" fill="var(--mild)" font-weight="700">Cr上昇は想定内</text>
       </svg>
       <p class="fig-cap">
         DHP系CCBは<b>輸入細動脈を優位に拡張</b>するため全身血圧が下がっても糸球体高血圧が残りやすい。RAS阻害薬は<b>輸出細動脈を拡張</b>して糸球体内圧を下げるので、
