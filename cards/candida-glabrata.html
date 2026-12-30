@@ -177,6 +177,7 @@
   .rank > li.mid { border-left-color: var(--mod); }
   .rank > li.mid::before { background: var(--mod-soft); border-color: var(--mod); color: var(--mod); }
   .rank > li.lo { border-left-color: var(--ink-3); }
+  .rank > li > b, .rank > li > .note { grid-column: 2; }
   .rank .note { color: var(--ink-3); display: block; margin-top: 3px; }
 
   /* --- 薬剤カード（国内用量） --- */
@@ -187,6 +188,40 @@
   .drug .dose { font-weight: 800; }
   .drug.ok { border-left: 6px solid var(--good); }
   .drug.ng { border-left: 6px solid var(--bad); }
+
+  /* --- 数直線（MICの帯） --- */
+  .mic { position: relative; }
+  .mic .label { display: block; color: var(--ink-2); font-weight: 800; margin: 10px 0 4px; }
+  .track { display: flex; height: 38px; border-radius: 8px; overflow: hidden; }
+  .seg { display: flex; align-items: center; justify-content: center; color: #fff;
+    font-weight: 800; white-space: nowrap; }
+  .seg.sdd { width: 72%; background: var(--mod); }
+  .seg.i   { width: 44%; background: var(--accent); }
+  .seg.r   { flex: 1; background: var(--bad); }
+  .mic .mark { position: absolute; left: 61%; top: 26px; bottom: 0; width: 0;
+    border-left: 3px dashed var(--ink); }
+  @media (prefers-color-scheme: dark) { .seg { color: #0d1218; } }
+  :root[data-theme="dark"] .seg { color: #0d1218; }
+  :root[data-theme="light"] .seg { color: #fff; }
+  .verdict { margin: 14px 0 0; font-weight: 800; }
+
+  /* --- 時間軸（BDG） --- */
+  .tl { position: relative; }
+  .tl .bar { display: flex; align-items: center; justify-content: center;
+    padding: 7px 8px; min-height: 40px; border-radius: 8px; color: #fff;
+    font-weight: 800; text-align: center; }
+  .tl .bar.tx { width: 29%; background: var(--good); margin-bottom: 6px; }
+  .tl .bar.bdg { width: 100%; background: var(--bad); }
+  @media (prefers-color-scheme: dark) { .tl .bar { color: #0d1218; } }
+  :root[data-theme="dark"] .tl .bar { color: #0d1218; }
+  :root[data-theme="light"] .tl .bar { color: #fff; }
+  .ticks { position: relative; height: 1.6em; margin-top: 7px; }
+  .ticks .label { position: absolute; top: 0; color: var(--ink-2); font-weight: 800;
+    white-space: nowrap; }
+  .ticks .t0 { left: 0; }
+  .ticks .t1 { left: 29%; transform: translateX(-50%); }
+  .ticks .t2 { right: 0; }
+  .lead-in { font-weight: 800; margin: 0 0 10px; }
 
   ul.clean { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
   ul.clean > li { position: relative; padding-left: 20px; color: var(--ink-2); }
@@ -279,7 +314,7 @@
   <ul class="clean">
     <li>「glabrata＝耐性」は誇張。ただし<b>エキノキャンディン耐性株の大半はこの菌</b>（FKS変異を持つ耐性株70株中51株）。頻度は低いが、起こるならこの菌。</li>
     <li>最大の危険因子は<b>先行エキノキャンディン曝露（FKS変異のOR 19.6）</b>。</li>
-    <li>ただし米国の人口ベースでは<b>非感性例の59%に曝露歴がない</b>＝施設内伝播がありうる。</li>
+    <li>米国の人口ベース調査ではエキノキャンディン<b>非感性が6.0%</b>、中央測定の韓国は<b>FLCZ 5.7%・エキノキャンディン1.4%</b>。ただし米国では<b>非感性例の59%に曝露歴がない</b>。曝露歴がないから耐性ではない、とは言えず、施設内伝播もありうる。<b>自施設で耐性株が出たら、その一例で終わらせずICTへ上げる。</b></li>
   </ul>
 
   <div class="warn">
@@ -292,31 +327,20 @@
   <h2 class="sec-title"><span class="sec-num badge">2</span>感受性報告書の落とし穴</h2>
 
   <div class="fig">
-    <svg viewBox="0 0 340 158" role="img" aria-label="フルコナゾールMICの判定が基準で割れることを示す数直線">
-      <text x="0" y="13" font-size="13" font-weight="700" fill="currentColor">フルコナゾール MIC（µg/mL）</text>
-      <!-- CLSI -->
-      <text x="0" y="40" font-size="13" font-weight="700" fill="currentColor">CLSI</text>
-      <rect x="48" y="28" width="196" height="20" rx="4" fill="#b9791a" opacity=".85"/>
-      <rect x="244" y="28" width="96" height="20" rx="4" fill="#c0392b" opacity=".9"/>
-      <text x="80" y="42" font-size="12" font-weight="700" fill="#fff">SDD ≤32</text>
-      <text x="264" y="42" font-size="12" font-weight="700" fill="#fff">R ≥64</text>
-      <!-- EUCAST -->
-      <text x="0" y="78" font-size="13" font-weight="700" fill="currentColor">EUCAST</text>
-      <rect x="48" y="66" width="128" height="20" rx="4" fill="#1f6fa8" opacity=".85"/>
-      <rect x="176" y="66" width="164" height="20" rx="4" fill="#c0392b" opacity=".9"/>
-      <text x="68" y="80" font-size="12" font-weight="700" fill="#fff">I（野生型は全部ここ）</text>
-      <text x="238" y="80" font-size="12" font-weight="700" fill="#fff">R &gt;16</text>
-      <!-- MIC 32 marker -->
-      <line x1="208" y1="22" x2="208" y2="98" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
-      <circle cx="208" cy="104" r="4" fill="currentColor"/>
-      <text x="150" y="126" font-size="14" font-weight="800" fill="currentColor">MIC 32 の位置</text>
-      <text x="150" y="146" font-size="13" fill="currentColor">CLSI は SDD／EUCAST は R</text>
-    </svg>
+    <p class="lead-in">フルコナゾール MIC（µg/mL）</p>
+    <div class="mic">
+      <span class="label">CLSI</span>
+      <div class="track"><div class="seg sdd">SDD ≤32</div><div class="seg r">R ≥64</div></div>
+      <span class="label">EUCAST</span>
+      <div class="track"><div class="seg i">I（野生型）</div><div class="seg r">R &gt;16</div></div>
+      <div class="mark"></div>
+    </div>
+    <p class="verdict">点線が MIC 32 ― CLSI では SDD、EUCAST では R</p>
     <p class="cap">EUCAST は S を ≤0.001 に置き、脚注で「C. glabrata の野生型集団全体が I」と明記している。</p>
   </div>
 
   <ul class="clean">
-    <li><b>同じ MIC 32 が、検査室の採用基準で正反対になる。</b>自施設がどちらで報告しているかを知らないと読み違える。</li>
+    <li><b>同じ MIC 32 が、検査室の採用基準で正反対になる。</b>自施設の検査室がどちらの基準で報告しているかを知らないまま読むと、同じ数字から逆の結論を引く。一度だけ検査室に確認しておけば済む。</li>
     <li><b>カスポファンギンのMICは読まない。</b>CLSIのCAS耐性基準はFKS変異の検出で<b>特異度3%</b>＝耐性と出てもほぼ偽耐性。EUCASTは施設間のばらつきを理由にBP自体を設定していない。</li>
     <li>エキノキャンディンの感受性は<b>ミカファンギンかアニデュラファンギンで判定する</b>。</li>
   </ul>
@@ -412,6 +436,10 @@
       <span class="label">ファンガード（ミカファンギン）</span>
       <div><span class="dose">1日300 mg（力価）まで増量可</span>。「重症又は難治性カンジダ症には症状に応じて増量できる」と添付文書にある。体重50 kg以下は6 mg/kg/日を超えない。</div>
     </div>
+    <div class="drug ok">
+      <span class="label">アムビゾーム（リポソームAmB）</span>
+      <div>クラス変更先。<span class="dose">3〜5 mg/kg/日</span>。国内添付文書は真菌感染症に2.5 mg/kg/日からで、増量規定がある。腎機能・K・Mgを追う。</div>
+    </div>
     <div class="drug ng">
       <span class="label">ジフルカン（フルコナゾール）</span>
       <div><span class="dose">カンジダ症は成人50〜100 mg/日のみ。増量規定が存在しない。</span>「400 mgまで増量できる」は<b>クリプトコッカス症の段落にだけ</b>あり、400 mgは造血幹細胞移植の予防用量。<b>800 mgはもちろん、カンジダ血症への400 mgも文言上は用量範囲外。</b></div>
@@ -442,20 +470,16 @@
   <h2 class="sec-title"><span class="sec-num badge">7</span>β-Dグルカンで効果判定しない</h2>
 
   <div class="fig">
-    <svg viewBox="0 0 340 130" role="img" aria-label="血液培養陰転とBDG陰転の時間差">
-      <line x1="10" y1="92" x2="330" y2="92" stroke="currentColor" stroke-width="2"/>
-      <line x1="62" y1="86" x2="62" y2="98" stroke="currentColor" stroke-width="2"/>
-      <line x1="132" y1="86" x2="132" y2="98" stroke="currentColor" stroke-width="2"/>
-      <line x1="318" y1="86" x2="318" y2="98" stroke="currentColor" stroke-width="2"/>
-      <rect x="62" y="64" width="70" height="18" rx="4" fill="#2f8f5b" opacity=".9"/>
-      <text x="70" y="77" font-size="12" font-weight="700" fill="#fff">治療2週間</text>
-      <rect x="62" y="40" width="256" height="18" rx="4" fill="#c0392b" opacity=".85"/>
-      <text x="70" y="53" font-size="12" font-weight="700" fill="#fff">BDGは陽性のまま（中央値48日）</text>
-      <text x="22" y="112" font-size="13" font-weight="700" fill="currentColor">培養陰転</text>
-      <text x="108" y="112" font-size="13" font-weight="700" fill="currentColor">終了</text>
-      <text x="268" y="112" font-size="13" font-weight="700" fill="currentColor">BDG陰転</text>
-      <text x="10" y="18" font-size="13" font-weight="700" fill="currentColor">治療を終える時点で、BDGはまだ陽性</text>
-    </svg>
+    <p class="lead-in">治療を終える時点で、BDG はまだ陽性</p>
+    <div class="tl">
+      <div class="bar tx">2週間</div>
+      <div class="bar bdg">BDG は陽性のまま<br>中央値 48 日</div>
+      <div class="ticks">
+        <span class="label t0">培養陰転</span>
+        <span class="label t1">治療終了</span>
+        <span class="label t2">BDG陰転</span>
+      </div>
+    </div>
     <p class="cap">IDSA の治療期間は「血流からの消失が確認され、症状が消退してから2週間」。BDG は条件に入っていない。</p>
   </div>
 
@@ -485,25 +509,38 @@
       <li><b>眼底検査</b>（IDSAは全カンジダ血症に推奨）</li>
       <li><b>感染巣の画像</b>（腹腔内膿瘍・心内膜炎・脊椎炎）</li>
       <li><b>中心静脈カテーテルの抜去</b></li>
-      <li>解熱・循環動態・炎症反応の推移</li>
+      <li>解熱・循環動態・炎症反応の推移（BDGではなくこちらを毎日見る）</li>
+      <li><b>治療期間は「血流から消えたことを確認し、症状が消えてから2週間」。</b>転移巣があればその病巣の治療期間に従って延長する（眼内炎・心内膜炎・脊椎炎はいずれも数週〜数か月）。</li>
+      <li>眼底検査は<b>診断から1週間以内</b>。好中球減少中は所見が出にくいので<b>好中球が回復してから</b>もう一度見る。</li>
+      <li>カテーテル抜去は<b>「血液培養が陰転しない」より前</b>に判断する。抜けない事情があるなら、なぜ抜かないかをカルテに残す。</li>
     </ul>
     <p class="cap">BDG に使い道があるとすれば、治療終了の判断ではなく「上昇したら再燃を疑う」監視（再燃時の感度80%）。ただし前向きには検証されていない。</p>
   </div>
 </section>
 
-<div class="scroll">
-<table>
-  <thead>
-    <tr><th>出典</th><th>FLCZ 耐性</th><th>EC 耐性</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>SENTRY 世界</td><td>8.1%</td><td>MCFG 1.7%</td></tr>
-    <tr><td>米国 人口ベース</td><td>―</td><td>非感性 6.0%</td></tr>
-    <tr><td>韓国 多施設</td><td>5.7%</td><td>1.4%</td></tr>
-    <tr><td>日本 JANIS</td><td>&lt;9%</td><td>MCFG 8.0〜17.8%</td></tr>
-  </tbody>
-</table>
-</div>
+<section>
+  <h2 class="sec-title"><span class="sec-num badge">9</span>言い換えの一覧</h2>
+  <div class="fig">
+    <div class="duo">
+      <div class="box b">
+        <span class="label">× glabrata だから初手はAmB</span>
+        <div>○ 初手はエキノキャンディン。耐性率は FLCZ 8.1%・MCFG 1.7%で、評判ほど高くない。</div>
+      </div>
+      <div class="box b">
+        <span class="label">× MICが高いから増量する</span>
+        <div>○ 増量で越えられる幅がそもそもない。先行曝露があればクラスを変える。</div>
+      </div>
+      <div class="box b">
+        <span class="label">× カスポファンギンがRだから耐性</span>
+        <div>○ CASのMICはFKS変異に対する特異度3%。ミカファンギンかアニデュラファンギンで判定し直す。</div>
+      </div>
+      <div class="box b">
+        <span class="label">× BDGが下がらないから治療を続ける</span>
+        <div>○ 治療を終えてからも中央値48日は陽性。期間は血液培養の陰転と病巣で決める。BDGを追うと、やめてよい抗真菌薬をやめられなくなる。</div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <footer>
   <span class="meta">根拠と出典は Obsidian の文献ノート（侵襲性カンジダ症・34件）に分けて置いてある。</span>

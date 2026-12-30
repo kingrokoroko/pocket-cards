@@ -13,6 +13,7 @@
 """
 import io
 import json
+import math
 import os
 import re
 import subprocess
@@ -64,6 +65,48 @@ POCKET_SRCS = {src for _t, _s, items in build.SECTIONS if _t == "ポケットカ
 
 FONT_SIZE = re.compile(r"font-size\s*:\s*([0-9.]+)\s*(px|pt|rem|em)", re.I)
 TABLE_TAG = re.compile(r"<table\b", re.I)
+
+# 375px 端末でカード内コンテンツが使える実幅（.wrap と .card の余白を引いた実測値）。
+# SVG は viewBox 幅をこの実幅へ縮めて描くので、図中の font-size は
+# この比率ぶん小さく表示される。実測で viewBox 360 → 310px（scale 0.861）だった。
+CARD_PX_AT_375 = 310.0
+SVG_TAG = re.compile(r"(?is)<svg\b[^>]*>.*?</svg>")
+VIEWBOX_ATTR = re.compile(r'viewBox\s*=\s*"([^"]+)"', re.I)
+SVG_FONT_ATTR = re.compile(r'font-size\s*=\s*"(\d+(?:\.\d+)?)"', re.I)
+
+
+def svg_font_notices(text):
+    """図中の文字が 375px の実機で16pxを下回らないか。
+
+    以前は「viewBox のスケール次第で実寸が変わるので検査できない」としていたが、
+    スケールを決めているのはカードの実幅（固定）と viewBox 幅（HTMLに書いてある）の
+    2つだけなので計算できる。実際に高血糖・術前確認の両カードで
+    font-size="17" が 14.6px になっていた。
+    """
+    out = []
+    for m in SVG_TAG.finditer(text):
+        svg = m.group(0)
+        vb = VIEWBOX_ATTR.search(svg)
+        if not vb:
+            continue
+        parts = vb.group(1).replace(",", " ").split()
+        if len(parts) != 4:
+            continue
+        try:
+            vw = float(parts[2])
+        except ValueError:
+            continue
+        if vw <= 0:
+            continue
+        scale = CARD_PX_AT_375 / vw
+        need = math.ceil(ANNOT_MIN_PX / scale)
+        small = sorted({float(f) for f in SVG_FONT_ATTR.findall(svg)
+                        if float(f) * scale < ANNOT_MIN_PX})
+        if small:
+            out.append(
+                "図（viewBox幅 %g）の文字が375pxで16px未満: %s。この図は font-size %d 以上に"
+                % (vw, " / ".join("%g→%.1fpx" % (f, f * scale) for f in small), need))
+    return out
 STYLE_BLOCK = re.compile(r"(?is)<style[^>]*>(.*?)</style>")
 
 ROOT_SEL = re.compile(r"^(?:html|:root)(?:\s*,\s*(?:html|:root|body))*$", re.I)
@@ -169,6 +212,8 @@ def content_notices(src_name, text):
         notices.append(
             "表が%d個（目安は%d個まで）→ 分岐はフロー、順序は矢印、閾値は数直線。"
             "表に残すのは「同じ属性の多数項目を引く」ものだけにしてください" % (n_table, TABLE_MAX))
+
+    notices += svg_font_notices(text)
 
     n_char = visible_chars(text)
     if n_char < CHARS_MIN:
