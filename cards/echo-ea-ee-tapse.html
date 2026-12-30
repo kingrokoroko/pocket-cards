@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<link rel="manifest" href="../app.webmanifest">
+<meta name="theme-color" content="#0e7c86" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10141b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>心エコー3指標 E/A・E/e'・TAPSE ポケットカード</title>
+<style>
+  :root {
+    --bg: #eef1f5; --surface: #ffffff; --surface-2: #f5f7fa;
+    --ink: #1a2230; --ink-2: #45526a; --ink-3: #6b7890;
+    --line: #dde3ec; --line-strong: #c6cfdd;
+    --accent: #0e7c86; --accent-soft: #d9edef;
+    --good: #2f8f5b; --good-soft: #e3f3ea;
+    --mod: #b9791a; --mod-soft: #f6ecd8;
+    --bad: #c0392b; --bad-soft: #f7e2df;
+    --warn-bg: #fdf3e5; --warn-line: #e7c48a;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(20,30,50,.05), 0 4px 16px rgba(20,30,50,.05);
+    --sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10141b; --surface: #191f29; --surface-2: #1f2732;
+      --ink: #e7ecf3; --ink-2: #aeb9ca; --ink-3: #7d8aa0;
+      --line: #2a323f; --line-strong: #38424f;
+      --accent: #3fb3bd; --accent-soft: #123037;
+      --good: #56c188; --good-soft: #16311f;
+      --mod: #e0a94a; --mod-soft: #33290f;
+      --bad: #e8776a; --bad-soft: #38191a;
+      --warn-bg: #2c220f; --warn-line: #6b5121;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+    }
+  }
+
+  /* 本文は 18pt = 24px（CLAUDE.md 原則3） */
+  html { font-size: 24px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 24px; line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; }
+
+  header { background: var(--accent); color: #fff; border-radius: var(--radius);
+           padding: 16px 18px; box-shadow: var(--shadow); }
+  header h1 { margin: 0; font-size: 30px; line-height: 1.3; }
+  header .src { margin: 6px 0 0; font-size: 17px; opacity: .92; }
+
+  .card { background: var(--surface); border: 1px solid var(--line);
+          border-radius: var(--radius); padding: 16px 18px; margin-top: 14px;
+          box-shadow: var(--shadow); }
+  h2 { margin: 0 0 10px; font-size: 26px; color: var(--accent);
+       border-bottom: 2px solid var(--accent-soft); padding-bottom: 6px; }
+  h3 { margin: 18px 0 6px; font-size: 25px; color: var(--ink); }
+  p { margin: 10px 0; }
+  ul { margin: 8px 0; padding-left: 1.1em; }
+  li { margin: 7px 0; }
+
+  .nums { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .num { background: var(--surface-2); border-left: 6px solid var(--accent);
+         border-radius: 8px; padding: 10px 14px; }
+  .num .k { display: block; font-size: 18px; color: var(--ink-3); }
+  .num .v { display: block; font-size: 32px; font-weight: 700; color: var(--accent); line-height: 1.2; }
+  .num .n { display: block; font-size: 18px; color: var(--ink-2); margin-top: 2px; }
+
+  /* 表は「同じ属性の多数項目を引く」用途のみ。横スクロールを出さないため
+     3列は短いセルに限り、長い内容は2列で縦に伸ばす（CLAUDE.md 原則2） */
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 10px 0; }
+  th, td { border: 1px solid var(--line-strong); padding: 7px 8px;
+           text-align: left; vertical-align: top; word-break: break-word; }
+  th { background: var(--surface-2); color: var(--ink-2); font-weight: 700; }
+  td.k { background: var(--surface-2); font-weight: 700; }
+  /* table-layout:fixed では1行目のセルが列幅を決める。td ではなく
+     先頭行の th に幅を置かないと効かない（ここを間違えて内容列が潰れた） */
+  table.age th:first-child { width: 40%; }
+
+  figure { margin: 14px 0 0; }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption { font-size: 18px; color: var(--ink-3); margin-top: 6px; }
+
+  .alert { background: var(--warn-bg); border: 1px solid var(--warn-line);
+           border-radius: var(--radius); padding: 14px 18px; margin-top: 14px; }
+  .alert b { color: var(--bad); }
+
+  footer { margin-top: 20px; font-size: 17px; color: var(--ink-3); line-height: 1.6; }
+  .calc { background: var(--accent-soft); border-radius: 8px; padding: 12px 14px; font-weight: 700; margin: 10px 0; }
+  .calc .sub { display: block; font-weight: 400; font-size: 20px; color: var(--ink-2); margin-top: 4px; }
+</style>
+
+<style>
+  /* ポケットカード系は --surface / 臨床アプリ系は --panel を持つ。両方に効くよう連鎖させる */
+  .pc-backbar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:8px;
+    padding:10px 14px;margin:0 0 4px;
+    background:var(--surface,var(--panel,#fff));border-bottom:1px solid var(--line,#dde3ec);
+    color:var(--accent,#0e7c86);font:600 14px/1.2 var(--sans,system-ui);
+    text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .pc-backbar:active{background:var(--surface-2,var(--panel2,#f5f7fa))}
+  .pc-backbar svg{flex:none}
+  @supports (padding-top: env(safe-area-inset-top)){
+    .pc-backbar{padding-top:calc(10px + env(safe-area-inset-top))}
+  }
+</style>
+</head>
+<body>
+<a class="pc-backbar" href="../index.html">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M15 18l-6-6 6-6"/>
+  </svg>ポケットカード一覧
+</a>
+
+<div class="wrap">
+
+  <header>
+    <h1>心エコー3指標<br>E/A・E/e'・TAPSE</h1>
+    <p class="src">左房圧と右室収縮をベッドサイドで読む ／ ASE 2025 準拠</p>
+  </header>
+
+  <section class="card">
+    <h2>何を見ている指標か</h2>
+    <div class="nums">
+      <div class="num"><span class="k">E/A　左室への流入の型</span><span class="v">0.8 と 2 で分ける</span>
+        <span class="n">弛緩障害で下がり、左房圧が上がると戻って増える。単独では読めない</span></div>
+      <div class="num"><span class="k">平均 E/e'　左房圧の推定</span><span class="v">≥14 で上昇を疑う</span>
+        <span class="n">8 未満はおおむね正常。8 以上 14 未満は判定不能</span></div>
+      <div class="num"><span class="k">TAPSE　右室の長軸方向の収縮</span><span class="v">正常 &gt;17 mm</span>
+        <span class="n">右室自由壁の基部1か所の動きで代表させている</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>どこに当てるか</h2>
+    <figure>
+      <svg viewBox="0 0 360 318" role="img" aria-label="心尖四腔像でのE/A、e'、TAPSEの計測位置">
+        <path d="M184 34 C 250 40, 296 110, 288 190 L 194 190 C 190 130, 188 80, 184 34 Z" fill="var(--surface-2)" stroke="var(--ink-3)" stroke-width="5"/>
+        <path d="M170 60 C 120 80, 84 130, 82 184 L 180 184 C 178 130, 176 90, 170 60 Z" fill="var(--surface-2)" stroke="var(--ink-3)" stroke-width="3"/>
+        <path d="M194 194 C 190 250, 210 286, 244 286 C 280 286, 294 240, 288 194" fill="none" stroke="var(--ink-3)" stroke-width="3"/>
+        <path d="M82 188 C 74 240, 96 280, 130 280 C 166 280, 182 240, 180 188" fill="none" stroke="var(--ink-3)" stroke-width="3"/>
+        <g stroke="var(--ink-2)" stroke-width="3" stroke-linecap="round">
+          <line x1="196" y1="190" x2="226" y2="158"/><line x1="286" y1="190" x2="256" y2="158"/>
+          <line x1="84" y1="184" x2="116" y2="158"/><line x1="178" y1="184" x2="146" y2="158"/>
+        </g>
+        <line x1="166" y1="8" x2="66" y2="222" stroke="var(--bad)" stroke-width="3" stroke-dasharray="7 5"/>
+        <g font-size="19" fill="var(--ink-3)">
+          <text x="226" y="112">左室</text><text x="124" y="136">右室</text><text x="222" y="250">左房</text><text x="112" y="250">右房</text>
+          <text x="196" y="22">心尖＝プローブ</text>
+        </g>
+        <g font-size="19" font-weight="700" text-anchor="middle">
+          <circle cx="241" cy="150" r="14" fill="var(--accent)"/><text x="241" y="157" fill="var(--surface)">1</text>
+          <circle cx="194" cy="192" r="14" fill="var(--mod)"/><text x="194" y="199" fill="var(--surface)">2</text>
+          <circle cx="288" cy="192" r="14" fill="var(--mod)"/><text x="288" y="199" fill="var(--surface)">2</text>
+          <circle cx="82" cy="186" r="14" fill="var(--bad)"/><text x="82" y="193" fill="var(--surface)">3</text>
+        </g>
+        <text x="180" y="311" font-size="19" fill="var(--ink-2)" text-anchor="middle">破線は TAPSE の M モード</text>
+      </svg>
+      <figcaption>図1　画面左が右心。3つとも心尖四腔像で取れる</figcaption>
+    </figure>
+    <ul>
+      <li><b>① E・A</b>　僧帽弁の<b>弁尖の先端</b>。パルスドプラ、サンプル幅 1〜3 mm</li>
+      <li><b>② e'</b>　僧帽弁輪の<b>中隔側と側壁側</b>。組織ドプラ、サンプル幅 5〜10 mm</li>
+      <li><b>③ TAPSE</b>　三尖弁輪の<b>外側（自由壁側）</b>。Mモード。右室を中心に描出し直す</li>
+    </ul>
+    <p>共通の作法は、<b>動きや血流の向きとビームを平行にする</b>、sweep 100 mm/s、呼気終末で3心拍の平均。角度がずれると、速度も距離も小さく出る。</p>
+    <p>心房細動では1拍ごとに値が変わるので<b>連続10心拍の平均</b>が基本。難しければ、平均心拍数に近い RR の拍を3つ選ぶ。E と e' は RR のそろった拍どうしで割る。</p>
+  </section>
+
+  <section class="card">
+    <h2>E/A ― 左室への入り方</h2>
+    <h3>意義</h3>
+    <p>E は拡張早期の流入、A は心房収縮による流入。弛緩が悪いと E が下がり、心房が補って A が増える（E/A 低下）。さらに左房圧が上がると、押し込む圧で E が再び高くなる。つまり <b>E/A は悪化の途中で一度「正常」に戻る</b>（偽正常化）。</p>
+    <figure>
+      <svg viewBox="0 0 360 214" role="img" aria-label="正常、Grade 1、2、3のE波とA波の形と、e'と左房圧の対応">
+        <g stroke="var(--line-strong)" stroke-width="2"><line x1="4" y1="116" x2="356" y2="116"/></g>
+        <g font-size="19" font-weight="700" text-anchor="middle" fill="var(--ink)">
+          <text x="70" y="20">正常</text><text x="154" y="20">Gr 1</text><text x="236" y="20">Gr 2</text><text x="318" y="20">Gr 3</text>
+        </g>
+        <g stroke-width="2.5" stroke-linejoin="round">
+          <g fill="var(--good-soft)" stroke="var(--good)"><path d="M36 116 L52 44 L72 116Z"/><path d="M76 116 L88 66 L100 116Z"/></g>
+          <g fill="var(--accent-soft)" stroke="var(--accent)"><path d="M118 116 L134 72 L160 116Z"/><path d="M162 116 L174 44 L186 116Z"/></g>
+          <g fill="var(--mod-soft)" stroke="var(--mod)"><path d="M202 116 L218 44 L236 116Z"/><path d="M242 116 L254 66 L266 116Z"/></g>
+          <g fill="var(--bad-soft)" stroke="var(--bad)"><path d="M290 116 L304 32 L316 116Z"/><path d="M326 116 L336 88 L346 116Z"/></g>
+        </g>
+        <g font-size="19" fill="var(--ink-2)" text-anchor="middle">
+          <text x="70" y="146">&gt;0.8</text><text x="154" y="146">≤0.8</text><text x="236" y="146">&lt;2</text><text x="318" y="146">≥2</text>
+          <text x="70" y="174">正常</text><text x="154" y="174">低下</text><text x="236" y="174">低下</text><text x="318" y="174">低下</text>
+          <text x="70" y="204">正常</text><text x="154" y="204">正常</text>
+        </g>
+        <g font-size="19" font-weight="700" fill="var(--bad)" text-anchor="middle"><text x="236" y="204">上昇</text><text x="318" y="204">著明</text></g>
+        <g font-size="19" fill="var(--ink-3)"><text x="2" y="146">E/A</text><text x="2" y="174">e'</text><text x="2" y="204">LAP</text></g>
+      </svg>
+      <figcaption>図2　正常と Grade 2 は波形で区別できない。e'・E/e'・TR を合わせて分ける（図5）。LAP＝左房圧、e' は典型例</figcaption>
+    </figure>
+    <h3>求め方</h3>
+    <div class="calc">E/A ＝ E波の頂点 ÷ A波の頂点
+      <span class="sub">E は T波の後、A は P波の後。例：90 ÷ 60 ＝ 1.5</span></div>
+    <h3>基準値は年齢で動く</h3>
+    <figure>
+      <svg viewBox="0 0 360 196" role="img" aria-label="年齢別のE/A正常範囲。20から39歳は0.88から2.73、40から60歳は0.69から2.07、60から80歳は0.50から1.40">
+        <g stroke="var(--line-strong)" stroke-width="2"><line x1="70" y1="160" x2="352" y2="160"/></g>
+        <g stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 5"><line x1="145" y1="6" x2="145" y2="166"/><line x1="258" y1="6" x2="258" y2="166"/></g>
+        <g fill="var(--good-soft)" stroke="var(--good)" stroke-width="2">
+          <rect x="153" y="12" width="174" height="34" rx="5"/><rect x="135" y="60" width="130" height="34" rx="5"/><rect x="117" y="108" width="85" height="34" rx="5"/>
+        </g>
+        <g font-size="19" fill="var(--ink-2)"><text x="2" y="36">20–39</text><text x="2" y="84">40–60</text><text x="2" y="132">60–80</text></g>
+        <g font-size="19" font-weight="700" fill="var(--good)" text-anchor="middle"><text x="206" y="35">0.88–2.73</text><text x="200" y="83">0.69–2.07</text><text x="308" y="131">0.50–1.40</text></g>
+        <g font-size="19" fill="var(--bad)" text-anchor="middle"><text x="145" y="188">0.8</text><text x="258" y="188">2</text></g>
+        <text x="2" y="188" font-size="19" fill="var(--ink-3)">年齢（歳）</text>
+      </svg>
+      <figcaption>図3　健常者の 5〜95 パーセンタイル（ASE 2025）</figcaption>
+    </figure>
+    <p>70歳の E/A 0.7 は年齢相応でありうるし、25歳の E/A 2.2 も正常でありうる。<b>E/A 単独で病的とも正常とも決めない。</b>e' が保たれていても、E/e' 高値や左房拡大があれば拡張障害はありうる。</p>
+    <h3>使えないとき</h3>
+    <ul>
+      <li><b>心房細動</b>　A波が無いので計算できない</li>
+      <li><b>頻脈・E と A の融合</b>　A が高く出て E/A は低く見える。A の始まりで E が 20 cm/s を超えて残っていれば信用しない</li>
+    </ul>
+    <h3>偽正常化を見破る</h3>
+    <p>まず e' を見る。e' が低いのに E/A が「正常」なら偽正常化を疑う。協力が得られる患者なら Valsalva（約40 mmHg で10秒）をかけ、<b>E/A が50%以上下がれば左房圧上昇を支持する</b>。下がらなくても否定はできない。</p>
+  </section>
+
+  <section class="card">
+    <h2>E/e' ― 左房圧の推定</h2>
+    <h3>意義</h3>
+    <p>E は「左房圧」と「弛緩」の両方で決まる。e' は弁輪が動く速さで、主に弛緩を映す。<b>E を e' で割って弛緩の影響を除き、左房圧の成分を残す</b>のが E/e' の考え方。</p>
+    <h3>求め方</h3>
+    <div class="calc">平均 E/e' ＝ E ÷ {（中隔 e' ＋ 側壁 e'）÷ 2}
+      <span class="sub">例：E 90、中隔 e' 5、側壁 e' 7（cm/s）→ 90 ÷ 6 ＝ 15</span></div>
+    <p><b>単位をそろえる。</b>E は m/s、e' は cm/s で表示される装置が多い。0.9 m/s は 90 cm/s に直してから割る。</p>
+    <h3>左房圧上昇を疑う値</h3>
+    <figure>
+      <svg viewBox="0 0 360 118" role="img" aria-label="平均E/e'は8未満で正常、8から14は判定不能、14以上で上昇">
+        <rect x="4" y="8" width="132" height="54" fill="var(--good-soft)" stroke="var(--good)" stroke-width="2"/>
+        <rect x="136" y="8" width="100" height="54" fill="var(--mod-soft)" stroke="var(--mod)" stroke-width="2"/>
+        <rect x="236" y="8" width="120" height="54" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2"/>
+        <g font-size="20" font-weight="700" text-anchor="middle"><text x="70" y="42" fill="var(--good)">正常</text><text x="186" y="42" fill="var(--mod)">判定不能</text><text x="296" y="42" fill="var(--bad)">上昇</text></g>
+        <g font-size="20" fill="var(--ink-2)" text-anchor="middle"><text x="136" y="84">8</text><text x="236" y="84">14</text></g>
+        <text x="180" y="112" font-size="19" fill="var(--ink-2)" text-anchor="middle">片側だけなら　中隔 ≥15 ／ 側壁 ≥13</text>
+      </svg>
+      <figcaption>図4　平均 E/e' の読み方</figcaption>
+    </figure>
+    <h3>e' の下限（これ未満で低下）</h3>
+    <table class="age">
+      <tr><th>年齢</th><th>中隔</th><th>側壁</th></tr>
+      <tr><td class="k">20–39歳</td><td>7</td><td>10</td></tr>
+      <tr><td class="k">40–65歳</td><td>6</td><td>8</td></tr>
+      <tr><td class="k">&gt;65歳</td><td>6</td><td>7</td></tr>
+    </table>
+    <p>単位は cm/s。年齢を問わない簡易値は<b>中隔 ≤6、側壁 ≤7、平均 ≤6.5</b>。2016年版の「中隔 &lt;7、側壁 &lt;10」から変わった。原典は図が「以下」、表が「未満」と不ぞろいなので、境界の値は他の所見と合わせて決める。</p>
+    <h3>使えないとき</h3>
+    <ul>
+      <li><b>中等度以上の僧帽弁輪石灰化</b>　弁口が狭まって E が上がり、e' は下がるので、E/e' が見かけ上高くなる。代わりに E/A を見て、&lt;0.8 なら正常、&gt;1.8 なら上昇</li>
+      <li><b>僧帽弁狭窄、人工弁・弁形成・TEER 後、重症の一次性MR</b></li>
+      <li><b>左脚ブロック・右室ペーシング</b>　中隔 e' も平均 E/e' も当てにならない。側壁なら使える可能性はあるが、精度は落ちる</li>
+      <li><b>収縮性心膜炎</b>　e' が保たれ、充満圧が高くても E/e' は低い。中隔 e' が側壁を上回れば疑う</li>
+      <li><b>局所壁運動異常</b>　その側の e' だけ遅くなる。両側の平均を使うが、それでも精度は落ちる</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>組み合わせて左房圧を決める</h2>
+    <p>ASE 2025 は EF にかかわらず同じ流れを使う。<b>出発点は E/A ではなく次の3項目</b>で、E/A は最後の段階分けに回った。</p>
+    <ul>
+      <li>e' 低下（中隔 ≤6 か 側壁 ≤7 か 平均 ≤6.5）</li>
+      <li>E/e' 上昇（中隔 ≥15 か 側壁 ≥13 か 平均 ≥14）</li>
+      <li>TR ≥2.8 m/s または PASP ≥35 mmHg</li>
+    </ul>
+    <figure>
+      <svg viewBox="0 0 360 446" role="img" aria-label="異常項目の数から左房圧を判定する流れ図">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink-3)"/></marker></defs>
+        <g stroke="var(--ink-3)" stroke-width="2.5" fill="none">
+          <line x1="164" y1="29" x2="192" y2="29" marker-end="url(#ar)"/>
+          <line x1="164" y1="97" x2="192" y2="97" marker-end="url(#ar)"/>
+          <line x1="164" y1="165" x2="192" y2="165" marker-end="url(#ar)"/>
+          <line x1="84" y1="260" x2="84" y2="284" marker-end="url(#ar)"/>
+          <line x1="90" y1="372" x2="90" y2="394" marker-end="url(#ar)"/>
+          <line x1="270" y1="372" x2="270" y2="394" marker-end="url(#ar)"/>
+        </g>
+        <g stroke-width="2">
+          <rect x="4" y="4" width="160" height="50" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)"/>
+          <rect x="194" y="4" width="162" height="50" rx="8" fill="var(--good-soft)" stroke="var(--good)"/>
+          <rect x="4" y="68" width="160" height="58" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)"/>
+          <rect x="194" y="68" width="162" height="58" rx="8" fill="var(--good-soft)" stroke="var(--good)"/>
+          <rect x="4" y="140" width="160" height="50" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)"/>
+          <rect x="194" y="140" width="162" height="50" rx="8" fill="var(--bad-soft)" stroke="var(--bad)"/>
+          <rect x="4" y="204" width="352" height="56" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)"/>
+          <rect x="4" y="286" width="352" height="86" rx="8" fill="var(--mod-soft)" stroke="var(--mod)"/>
+          <rect x="4" y="396" width="172" height="46" rx="8" fill="var(--good-soft)" stroke="var(--good)"/>
+          <rect x="184" y="396" width="172" height="46" rx="8" fill="var(--bad-soft)" stroke="var(--bad)"/>
+        </g>
+        <g font-size="19" font-weight="700" fill="var(--ink)">
+          <text x="16" y="35">すべて正常</text>
+          <text x="16" y="92">e' 低下だけで</text><text x="16" y="116">E/A ≤0.8</text>
+          <text x="16" y="171">3つとも異常</text>
+          <text x="16" y="228">それ以外（1〜2項目の異常）</text>
+        </g>
+        <text x="16" y="250" font-size="19" fill="var(--ink-2)">e' 低下だけで E/A &gt;0.8 もここ</text>
+        <g font-size="19" font-weight="700">
+          <text x="206" y="35" fill="var(--good)">左房圧 正常</text>
+          <text x="206" y="92" fill="var(--good)">左房圧 正常</text><text x="206" y="116" fill="var(--good)">Grade 1</text>
+          <text x="206" y="171" fill="var(--bad)">左房圧 上昇</text>
+          <text x="16" y="310" fill="var(--mod)">測れた指標に異常があるか</text>
+          <text x="90" y="426" fill="var(--good)" text-anchor="middle">全て陰性→正常</text>
+          <text x="270" y="426" fill="var(--bad)" text-anchor="middle">あり→上昇</text>
+        </g>
+        <g font-size="19" fill="var(--ink-2)"><text x="16" y="336">LAVI &gt;34 ／ LARS ≤18%</text><text x="16" y="360">肺静脈 S/D ≤0.67 ／ IVRT ≤70 ms</text></g>
+      </svg>
+      <figcaption>図5　上昇なら E/A &lt;2 が Grade 2、≥2 が Grade 3</figcaption>
+    </figure>
+    <p><b>測っていない項目を「陰性」に数えない。</b>どの追加指標も測れない、または信頼できないときは、正常とせず「判定不能」とする。IVRT は他の3つの代わりに使う位置づけ。安静時に正常でも労作時の息切れがあれば、運動負荷エコーを考える。</p>
+    <h3>TR と PASP の求め方</h3>
+    <div class="calc">PASP ＝ 4 ×（TR 最大速度）² ＋ 右房圧
+      <span class="sub">例：TR 3.0 m/s、右房圧 8 mmHg → 36 ＋ 8 ＝ 44 mmHg</span></div>
+    <p>TR は連続波ドプラで複数の断面から探し、最大の値を採る。右房圧は下大静脈の径と呼吸性変動から推定する。<b>肺塞栓・ARDS・慢性肺疾患など肺側の原因で PASP が上がっているときは、図5そのものを使わない。</b>TR が速いのは左房圧のせいとは限らない。</p>
+    <p>図5は<b>洞調律用</b>。上の「使えないとき」に挙げた僧帽弁輪石灰化・弁疾患・心膜炎のほか、心移植後と LVAD にも使わない。</p>
+    <p><b>心房細動では4項目を数える。</b>E ≥100 cm/s、中隔 E/e' &gt;11、TR &gt;2.8 m/s（または PASP &gt;35）、E波の減速時間 ≤160 ms。3つ以上で上昇、1つ以下で正常。2つなら LARS &lt;18%、肺静脈 S/D &lt;1、BMI &gt;30 のうち2つ以上で上昇とする。</p>
+  </section>
+
+  <section class="card">
+    <h2>読み方の実例</h2>
+    <h3>例1　78歳、術前評価</h3>
+    <p>E 60、A 85、中隔 e' 5、側壁 e' 7 cm/s、TR 2.3 m/s。E/A 0.7、平均 E/e' 10。異常は e' 低下だけで E/A ≤0.8 なので <b>Grade 1、左房圧は正常</b>。E/e' が「判定不能」の帯でも、流れ図に乗せれば結論が出る。</p>
+    <h3>例2　70歳、呼吸困難で救急搬送</h3>
+    <p>E 100、A 70、中隔 e' 5、側壁 e' 7、TR 3.1。E/A 1.4 は一見正常だが、平均 E/e' 17 で3項目とも異常。<b>左房圧上昇、Grade 2</b>。E/A だけ見ていれば偽正常化を見逃す。</p>
+    <h3>例3　肺塞栓、ショック</h3>
+    <p>TAPSE 12 mm、TR 3.5、右房圧 15。PASP は 49＋15 で 64 mmHg、TAPSE/PASP は 0.19。<b>右室は中等度低下で、後負荷に追いついていない</b>。TR が速いのは肺側の原因なので、左房圧上昇と読み違えない（図5は使わない）。</p>
+  </section>
+
+  <section class="card">
+    <h2>TAPSE ― 右室の縦の縮み</h2>
+    <h3>意義</h3>
+    <p>右室の収縮は長軸方向の短縮が主役なので、三尖弁輪が心尖へ引き寄せられる距離で収縮能を代用する。Mモード1本で済み、再現性がよいのが強み。</p>
+    <h3>求め方</h3>
+    <figure>
+      <svg viewBox="0 0 360 190" role="img" aria-label="Mモードで三尖弁輪の拡張末期から収縮期ピークまでの垂直距離を測る図">
+        <rect x="4" y="4" width="352" height="152" rx="8" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="2"/>
+        <path d="M8 124 L48 124 C 78 122, 84 54, 116 54 C 146 54, 150 112, 176 116 C 192 118, 200 124, 218 124 L 350 124" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/>
+        <g stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 5"><line x1="30" y1="124" x2="196" y2="124"/><line x1="96" y1="54" x2="196" y2="54"/></g>
+        <line x1="190" y1="58" x2="190" y2="120" stroke="var(--bad)" stroke-width="4"/>
+        <text x="202" y="96" font-size="24" font-weight="700" fill="var(--bad)">TAPSE</text>
+        <text x="62" y="40" font-size="19" fill="var(--ink-2)">収縮期ピーク</text>
+        <text x="14" y="148" font-size="19" fill="var(--ink-2)">拡張末期</text>
+        <text x="180" y="180" font-size="19" fill="var(--ink-3)" text-anchor="middle">上がプローブ側。縦の距離だけを測る</text>
+      </svg>
+      <figcaption>図6　拡張末期から収縮期ピークまでの高さ（mm）</figcaption>
+    </figure>
+    <h3>基準値と重症度</h3>
+    <figure>
+      <svg viewBox="0 0 360 92" role="img" aria-label="TAPSE 10以下は重度、10から13は中等度、13から17は軽度、17超は正常">
+        <g stroke-width="2">
+          <rect x="4" y="6" width="84" height="50" fill="var(--bad-soft)" stroke="var(--bad)"/>
+          <rect x="88" y="6" width="84" height="50" fill="var(--mod-soft)" stroke="var(--mod)"/>
+          <rect x="172" y="6" width="84" height="50" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <rect x="256" y="6" width="100" height="50" fill="var(--good-soft)" stroke="var(--good)"/>
+        </g>
+        <g font-size="20" font-weight="700" text-anchor="middle"><text x="46" y="38" fill="var(--bad)">重度</text><text x="130" y="38" fill="var(--mod)">中等度</text><text x="214" y="38" fill="var(--accent)">軽度</text><text x="306" y="38" fill="var(--good)">正常</text></g>
+        <g font-size="20" fill="var(--ink-2)" text-anchor="middle"><text x="88" y="82">10</text><text x="172" y="82">13</text><text x="256" y="82">17 mm</text></g>
+      </svg>
+      <figcaption>図7　ASE 2025 の区分。境界の値は低い側に入れる（17 mm は軽度低下）</figcaption>
+    </figure>
+    <p>低いときは <b>S'（正常 &gt;9.5 cm/s）と FAC（正常 &gt;35%）</b>で裏を取る。FAC は短軸方向の縮みも含むので、TAPSE の弱点を補う。</p>
+    <h3>だまされる場面</h3>
+    <ul>
+      <li><b>人工心肺を使った開心術の後</b>　CABG では合併症がなくても約22から9 mm に下がった。FAC で見る</li>
+      <li><b>重症TR</b>　過大評価しうる。TAPSE が正常でも安心しない</li>
+      <li><b>角度のずれ・画質不良</b>　過小評価</li>
+      <li><b>右室梗塞など局所の異常</b>　1か所の動きは全体を代表しない</li>
+    </ul>
+    <h3>心尖像が取れないとき</h3>
+    <p>心窩部像から弁輪の動きを測る方法もあるが、心尖からの TAPSE との一致は研究で割れている。<b>17 mm の基準をそのまま当てはめず</b>、同じ患者での推移を見る参考値にとどめる。経食道の中部食道四腔像も、角度が大きくずれて小さく出るので代用しない。</p>
+    <h3>肺塞栓と肺高血圧</h3>
+    <ul>
+      <li><b>急性肺塞栓</b>　TAPSE &lt;16 mm と RV/LV比 ≥1.0 が予後不良の所見（ESC 2019）</li>
+      <li><b>TAPSE/PASP</b>　右室が後負荷に見合って縮めているかの比。健常で 0.5〜0.7、<b>0.3〜0.4 mm/mmHg まで下がれば破綻を疑う</b></li>
+    </ul>
+    <p>ICU で<b>急性肺性心</b>を拾うのは TAPSE ではない。右室拡大（拡張末期の RV/LV 面積比 &gt;0.6）と中隔の奇異性運動で診断する（この定義は経食道エコーの研究による）。</p>
+  </section>
+
+  <section class="card">
+    <h2>ICU での使いどころ</h2>
+    <ul>
+      <li><b>左房圧は「高い」と言うときだけ強い</b>　人工呼吸中53例で、側壁 E/e' &gt;15 が PAOP ≥18 mmHg を当てる特異度は95%、感度は25%。低くても否定できない</li>
+      <li><b>自発呼吸トライアルの前</b>　ウィーニング失敗例は、始める前から E/e' が高い。E/A と LVEF には差がなかった（11研究のメタ解析）</li>
+      <li><b>輸液反応性の判断には使わない</b>　E/e' は充満圧の推定で、輸液で1回拍出量が増えるかは別の問い</li>
+      <li><b>判定不能を無理に決めない</b>　人工呼吸中98例に2016年版の流れ図を当てると、約半数が判定不能だった。肺エコーや血行動態と合わせて判断する</li>
+      <li><b>昇圧薬・輸液・PEEP を変えたら測り直す</b>　3指標とも負荷で動く。測ったときの条件を一緒に記録する</li>
+    </ul>
+  </section>
+
+  <div class="alert">
+    <p><b>1つの値で決めない。</b>E/A は e' と、E/e' は TR・左房と、TAPSE は右室の大きさと S'・FAC と組で読む。同じ患者を同じ条件で追った変化のほうが、1回の絶対値より役に立つ。</p>
+  </div>
+
+  <footer>
+    心エコー3指標 E/A・E/e'・TAPSE ポケットカード ／ 作成 2026-12-30<br>
+    略語　LAVI 左房容積係数（mL/m²）、LARS 左房リザーバーストレイン、IVRT 等容弛緩時間、PASP 肺動脈収縮期圧、PAOP 肺動脈閉塞圧、FAC 右室面積変化率。<br>
+    出典　Nagueh 2025（JASE 38:537、左室拡張能）、Mukherjee 2025（JASE 38:141、右心）、Nagueh 2009（JASE 22:107、呼気終末・3心拍）、Konstantinides 2020（Eur Heart J 41:543、肺塞栓）、Korshin 2019（JTCVS 158:480、CABG後）、Skinner 2017（JCVA、経食道の角度）、Mekontso Dessap 2016（Intensive Care Med 42:862、急性肺性心）、Mercado 2021（Crit Care Med 49:e1）、Brault 2020（Crit Care Med 48:e943）、Sanfilippo 2021（Br J Anaesth 126:319）。ガイドラインの閾値は専門家委員会の推奨で、ASE 2025 の流れ図を人工呼吸中の患者で検証した報告は見つかっていない。最終判断は施設のプロトコルに従う。
+  </footer>
+
+</div>
+<script>
+if ('serviceWorker' in navigator) {
+  addEventListener('load', function () {
+    navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
