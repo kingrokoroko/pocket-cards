@@ -192,7 +192,8 @@ legend{padding:0;color:var(--muted);font-size:16px;margin-bottom:4px}
   <h2 id="menuTitle">メニュー</h2>
   <div class="stack">
     <button id="expBtn">バックアップを書き出す（JSON）</button>
-    <button id="impBtn">バックアップを読み込む</button>
+    <button id="addImpBtn">ファイルの内容を追加する</button>
+    <button id="impBtn">バックアップを読み込む（今の内容と置き換え）</button>
     <button id="resetBtn" class="danger">すべて最初の状態に戻す</button>
     <button id="menuClose" class="plain" style="text-align:center">閉じる</button>
   </div>
@@ -465,11 +466,30 @@ $('#expBtn').onclick=()=>{
   $('#menuDlg').close();
 };
 function replaceAll(d,msg){const old=db;db=d;save();render();$('#menuDlg').close();toast(msg,()=>{db=old})}
-$('#impBtn').onclick=()=>$('#file').click();
+/* 今の記入を残したまま足す。同じ項目には傾向だけを足し、未記入の枠があればそれを使う。同じidの傾向は二重に入れない */
+function merge(d){
+  const blank=m=>!m.stack&&!m.sum&&!m.cond&&!m.trends.length;let added=0,skipped=0;
+  for(const m of d.matchups){
+    if(!m.trends.length&&!m.sum&&!m.cond)continue;
+    const a=db.matchups.filter(x=>x.fmt===m.fmt&&x.hero===m.hero&&x.vil===m.vil&&x.pot===m.pot);
+    let t=a.find(x=>x.stack===m.stack)||a.find(blank);
+    if(!t){t={...m,id:db.matchups.some(x=>x.id===m.id)?uid():m.id,trends:[]};db.matchups.push(t)}
+    t.stack=m.stack;t.sum=t.sum||m.sum;t.cond=t.cond||m.cond;
+    for(const n of m.trends)if(t.trends.some(x=>x.id===n.id))skipped++;else{t.trends.push(n);added++}
+  }
+  return [added,skipped];
+}
+let adding=false;
+$('#impBtn').onclick=()=>{adding=false;$('#file').click()};
+$('#addImpBtn').onclick=()=>{adding=true;$('#file').click()};
 $('#file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   let d=null;try{d=clean(JSON.parse(await f.text()),db.matchups)}catch(x){}
   if(!d){alert('このファイルは読み込めません。このアプリで書き出したJSONを選んでください。');return}
+  if(adding){
+    const old=JSON.parse(JSON.stringify(db)),[n,k]=merge(d);save();render();$('#menuDlg').close();
+    toast(n?'傾向を'+n+'件追加しました'+(k?'（登録済み'+k+'件は除外）':''):'新しく追加する傾向はありませんでした',n?()=>{db=old}:null);return;
+  }
   if(confirm('今の内容を、ファイルの内容（傾向'+d.matchups.reduce((a,m)=>a+m.trends.length,0)+'件）に置き換えますか？'))replaceAll(d,'読み込みました');
 };
 $('#resetBtn').onclick=()=>{if(confirm('書いた傾向がすべて消えて最初の状態に戻ります。よろしいですか？'))replaceAll(seedDB(),'最初の状態に戻しました')};
