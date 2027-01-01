@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<link rel="manifest" href="../app.webmanifest">
+<meta name="theme-color" content="#0e7c86" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10141b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>ECMOカニューレ Fr選択ポケットカード</title>
+<style>
+  :root {
+    --bg: #eef1f5; --surface: #ffffff; --surface-2: #f5f7fa;
+    --ink: #1a2230; --ink-2: #45526a; --ink-3: #6b7890;
+    --line: #dde3ec; --line-strong: #c6cfdd;
+    --accent: #0e7c86; --accent-soft: #d9edef;
+    --good: #2f8f5b; --good-soft: #e3f3ea;
+    --mod: #b9791a; --mod-soft: #f6ecd8;
+    --bad: #c0392b; --bad-soft: #f7e2df;
+    --warn-bg: #fdf3e5; --warn-line: #e7c48a;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(20,30,50,.05), 0 4px 16px rgba(20,30,50,.05);
+    --sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10141b; --surface: #191f29; --surface-2: #1f2732;
+      --ink: #e7ecf3; --ink-2: #aeb9ca; --ink-3: #7d8aa0;
+      --line: #2a323f; --line-strong: #38424f;
+      --accent: #3fb3bd; --accent-soft: #123037;
+      --good: #56c188; --good-soft: #16311f;
+      --mod: #e0a94a; --mod-soft: #33290f;
+      --bad: #e8776a; --bad-soft: #38191a;
+      --warn-bg: #2c220f; --warn-line: #6b5121;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+    }
+  }
+
+  /* 本文は 18pt = 24px（CLAUDE.md 原則3） */
+  html { font-size: 24px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 24px; line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; }
+
+  header { background: var(--accent); color: #fff; border-radius: var(--radius);
+           padding: 16px 18px; box-shadow: var(--shadow); }
+  header h1 { margin: 0; font-size: 30px; line-height: 1.3; }
+  header .src { margin: 6px 0 0; font-size: 17px; opacity: .92; }
+
+  .card { background: var(--surface); border: 1px solid var(--line);
+          border-radius: var(--radius); padding: 16px 18px; margin-top: 14px;
+          box-shadow: var(--shadow); }
+  h2 { margin: 0 0 10px; font-size: 26px; color: var(--accent);
+       border-bottom: 2px solid var(--accent-soft); padding-bottom: 6px; }
+  h3 { margin: 18px 0 6px; font-size: 25px; color: var(--ink); }
+  p { margin: 10px 0; }
+  ul { margin: 8px 0; padding-left: 1.1em; }
+  li { margin: 7px 0; }
+
+  .nums { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .num { background: var(--surface-2); border-left: 6px solid var(--accent);
+         border-radius: 8px; padding: 10px 14px; }
+  .num .k { display: block; font-size: 18px; color: var(--ink-3); }
+  .num .v { display: block; font-size: 30px; font-weight: 700; color: var(--accent); line-height: 1.25; }
+  .num .n { display: block; font-size: 18px; color: var(--ink-2); margin-top: 2px; }
+
+  /* 表は「同じ属性の多数項目を引く」用途のみ。横スクロールを出さないため
+     長い内容は2列で縦に伸ばす（CLAUDE.md 原則2） */
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 10px 0; }
+  th, td { border: 1px solid var(--line-strong); padding: 7px 8px;
+           text-align: left; vertical-align: top; word-break: break-word; }
+  th { background: var(--surface-2); color: var(--ink-2); font-weight: 700; }
+  td.k { background: var(--surface-2); font-weight: 700; }
+  /* table-layout:fixed では1行目のセルが列幅を決める。td ではなく
+     先頭行の th に幅を置かないと効かない */
+  table.kv th:first-child { width: 30%; }
+
+  figure { margin: 14px 0 0; }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption { font-size: 18px; color: var(--ink-3); margin-top: 6px; }
+
+  .alert { background: var(--warn-bg); border: 1px solid var(--warn-line);
+           border-radius: var(--radius); padding: 14px 18px; margin-top: 14px; }
+  .alert b { color: var(--bad); }
+
+  .chk { list-style: none; padding-left: 0; }
+  .chk li { background: var(--surface-2); border-left: 5px solid var(--accent);
+            border-radius: 8px; padding: 9px 13px; margin: 8px 0; }
+  .chk b { color: var(--accent); }
+
+  footer { margin-top: 20px; font-size: 17px; color: var(--ink-3); line-height: 1.6; }
+</style>
+
+<style>
+  /* ポケットカード系は --surface / 臨床アプリ系は --panel を持つ。両方に効くよう連鎖させる */
+  .pc-backbar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:8px;
+    padding:10px 14px;margin:0 0 4px;
+    background:var(--surface,var(--panel,#fff));border-bottom:1px solid var(--line,#dde3ec);
+    color:var(--accent,#0e7c86);font:600 14px/1.2 var(--sans,system-ui);
+    text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .pc-backbar:active{background:var(--surface-2,var(--panel2,#f5f7fa))}
+  .pc-backbar svg{flex:none}
+  @supports (padding-top: env(safe-area-inset-top)){
+    .pc-backbar{padding-top:calc(10px + env(safe-area-inset-top))}
+  }
+</style>
+</head>
+<body>
+<a class="pc-backbar" href="../index.html">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M15 18l-6-6 6-6"/>
+  </svg>ポケットカード一覧
+</a>
+
+<div class="wrap">
+
+<header>
+  <h1>ECMOカニューレ ― Fr の選び方</h1>
+  <p class="src">成人・経皮。送血管／脱血管／返血管（VA・ECPR・VV）</p>
+</header>
+
+<section class="card">
+  <h2>覚えるのは3つ</h2>
+  <div class="nums">
+    <div class="num"><span class="k">① 決め方</span><span class="v">下限は流量、上限は血管径</span><span class="n">体重や BSA から Fr を決める検証済みの式は見つかっていない</span></div>
+    <div class="num"><span class="k">② 上限の目安</span><span class="v">Fr ≦ 内腔径(mm) × 2</span><span class="n">「× 3」は血管を完全に塞ぐ太さ。推奨サイズではない</span></div>
+    <div class="num"><span class="k">③ 両立しないとき</span><span class="v">送血管は細め＋DPC</span><span class="n">DPC＝遠位灌流カテーテル。細径と DPC を併用した上乗せ効果は未評価で、ここは実務上の判断</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>まずこのサイズから</h2>
+  <figure>
+    <svg viewBox="0 0 360 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="送血管、脱血管、返血管の標準的なFr">
+      <rect x="8" y="8" width="344" height="84" rx="7" fill="var(--bad-soft)" stroke="var(--bad)"/>
+      <rect x="8" y="8" width="6" height="84" fill="var(--bad)"/>
+      <text x="24" y="38" font-size="21" font-weight="700" fill="var(--bad)">VA 送血（大腿動脈）</text>
+      <text x="24" y="76" font-size="30" font-weight="700" fill="var(--ink)">15〜17 Fr</text>
+      <rect x="8" y="100" width="344" height="84" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/>
+      <rect x="8" y="100" width="6" height="84" fill="var(--accent)"/>
+      <text x="24" y="130" font-size="21" font-weight="700" fill="var(--accent)">VA 脱血（大腿静脈）</text>
+      <text x="24" y="168" font-size="30" font-weight="700" fill="var(--ink)">19〜25 Fr</text>
+      <rect x="8" y="192" width="344" height="84" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/>
+      <rect x="8" y="192" width="6" height="84" fill="var(--accent)"/>
+      <text x="24" y="222" font-size="21" font-weight="700" fill="var(--accent)">VV 脱血（大腿静脈）</text>
+      <text x="24" y="260" font-size="30" font-weight="700" fill="var(--ink)">25 Fr 前後</text>
+      <text x="200" y="259" font-size="20" fill="var(--ink-2)">重症は約 29</text>
+      <rect x="8" y="284" width="344" height="84" rx="7" fill="var(--good-soft)" stroke="var(--good)"/>
+      <rect x="8" y="284" width="6" height="84" fill="var(--good)"/>
+      <text x="24" y="314" font-size="21" font-weight="700" fill="var(--good)">VV 返血（右内頸静脈）</text>
+      <text x="24" y="352" font-size="30" font-weight="700" fill="var(--ink)">17〜23 Fr</text>
+    </svg>
+    <figcaption>図1　上の3つは ELSO の合意（VA 脱血は ECPR 指針の多孔式）、VV 返血は国内総説。いずれも GRADE 付きの推奨ではない</figcaption>
+  </figure>
+  <ul>
+    <li><b>大柄な男性の VA 送血は 17〜19 Fr。</b>19〜21 Fr は敗血症など、高流量が要る例外に限る。</li>
+    <li><b>VV の 25 Fr は「身長 180 cm の男性」が例。</b>小柄な患者向けの Fr 指定は、確認した原典に無い。国内総説の脱血 19〜25 Fr の範囲で、静脈径と必要流量から選ぶ。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>穿刺前の4手順</h2>
+  <figure>
+    <svg viewBox="0 0 360 352" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="カニューレのFrを決める4つの手順">
+      <rect x="8" y="8" width="344" height="68" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/>
+      <text x="22" y="36" font-size="21" font-weight="700" fill="var(--accent)">① 必要流量を決める</text>
+      <text x="22" y="64" font-size="20" fill="var(--ink-2)">ECPR は 3〜4 L/分から</text>
+      <path d="M180 76 L180 88" stroke="var(--ink-3)" stroke-width="2"/><path d="M175 86 L180 95 L185 86 Z" fill="var(--ink-3)"/>
+      <rect x="8" y="98" width="344" height="68" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/>
+      <text x="22" y="126" font-size="21" font-weight="700" fill="var(--accent)">② 流せる Fr ＝ 下限</text>
+      <text x="22" y="154" font-size="20" fill="var(--ink-2)">製品の圧流量図。水か血液か</text>
+      <path d="M180 166 L180 178" stroke="var(--ink-3)" stroke-width="2"/><path d="M175 176 L180 185 L185 176 Z" fill="var(--ink-3)"/>
+      <rect x="8" y="188" width="344" height="68" rx="7" fill="var(--mod-soft)" stroke="var(--mod)"/>
+      <text x="22" y="216" font-size="21" font-weight="700" fill="var(--mod)">③ 内腔径 × 2 ＝ 上限</text>
+      <text x="22" y="244" font-size="20" fill="var(--ink-2)">エコーで内腔を mm で測る</text>
+      <path d="M180 256 L180 268" stroke="var(--ink-3)" stroke-width="2"/><path d="M175 266 L180 275 L185 266 Z" fill="var(--ink-3)"/>
+      <rect x="8" y="278" width="344" height="68" rx="7" fill="var(--bad-soft)" stroke="var(--bad)"/>
+      <text x="22" y="306" font-size="21" font-weight="700" fill="var(--bad)">④ 下限が上限を超えたら</text>
+      <text x="22" y="334" font-size="20" fill="var(--ink-2)">送血は細め＋DPC、脱血は追加</text>
+    </svg>
+    <figcaption>図2　文献を統合した手順で、この手順そのものを検証した研究は無い</figcaption>
+  </figure>
+  <ul>
+    <li><b>心補助の回路設計の目安は 60 mL/kg/分</b>（50 kg で 3.0、70 kg で 4.2 L/分）。完全補助を賄える回路にするための値で、全例の目標流量ではない。</li>
+    <li><b>VV は心拍出量の 60% が目安。</b>敗血症などの高心拍出では、必要流量も増える。</li>
+    <li><b>心停止中の動脈は虚脱や攣縮で細く見えることがある。</b>測った径だけで決め切らない。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>血管径から上限を引く</h2>
+  <figure>
+    <svg viewBox="0 0 360 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="内腔径の2倍と3倍のFrで血管がどれだけ占有されるかの断面図">
+      <circle cx="92" cy="84" r="72" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="3"/>
+      <circle cx="92" cy="108" r="48" fill="var(--surface)" stroke="var(--ink-2)" stroke-width="3"/>
+      <text x="92" y="116" font-size="22" font-weight="700" text-anchor="middle" fill="var(--good)">× 2</text>
+      <circle cx="268" cy="84" r="72" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="3"/>
+      <circle cx="268" cy="84" r="69" fill="var(--surface)" stroke="var(--ink-2)" stroke-width="3"/>
+      <text x="268" y="92" font-size="22" font-weight="700" text-anchor="middle" fill="var(--bad)">× 3</text>
+      <text x="92" y="182" font-size="20" font-weight="700" text-anchor="middle" fill="var(--good)">径の 2/3</text>
+      <text x="92" y="207" font-size="20" text-anchor="middle" fill="var(--ink-2)">血流が残る</text>
+      <text x="268" y="182" font-size="20" font-weight="700" text-anchor="middle" fill="var(--bad)">径の 100%</text>
+      <text x="268" y="207" font-size="20" text-anchor="middle" fill="var(--ink-2)">完全に塞ぐ</text>
+    </svg>
+    <figcaption>図3　外径(mm) ＝ Fr ÷ 3。同じ血管に「内腔径×2」と「×3」の Fr を入れたときの断面</figcaption>
+  </figure>
+  <table>
+    <tr><th>Fr</th><th>外径 mm</th><th>必要な内腔径 mm</th></tr>
+    <tr><td class="k">13.5</td><td>4.5</td><td><b>6.8</b></td></tr>
+    <tr><td class="k">15</td><td>5.0</td><td><b>7.5</b></td></tr>
+    <tr><td class="k">17</td><td>5.7</td><td><b>8.5</b></td></tr>
+    <tr><td class="k">19</td><td>6.3</td><td><b>9.5</b></td></tr>
+    <tr><td class="k">21</td><td>7.0</td><td><b>10.5</b></td></tr>
+    <tr><td class="k">23</td><td>7.7</td><td><b>11.5</b></td></tr>
+    <tr><td class="k">25</td><td>8.3</td><td><b>12.5</b></td></tr>
+    <tr><td class="k">29</td><td>9.7</td><td><b>14.5</b></td></tr>
+  </table>
+  <h3>測るときの注意</h3>
+  <ul>
+    <li><b>測るのは内腔径。</b>外径で測ると、壁の厚みの分だけ太いカニューレを選んでしまう。石灰化や狭窄があれば、いちばん細い所を基準にする。</li>
+    <li><b>穿刺は総大腿動脈。</b>浅大腿動脈は細いので、分岐より中枢であることを短軸と長軸で確かめる。</li>
+    <li><b>アジア人の大腿動脈は細い。</b>シンガポールの549例では、最小内腔径の平均が<b>男性 7.3 mm、女性 6.3 mm</b>。平均的な女性では 15 Fr でも「× 2」を超えるため、DPC を前提に準備する。</li>
+    <li><b>静脈径は血管内容量と体位で変わる。</b>虚脱した静脈だけを見て、細い脱血管に決めない。</li>
+  </ul>
+  <div class="alert">
+    <p><b>！ 2/3 は慣習で、ECMO の転帰では検証されていない。</b>近い実測は低侵襲心臓手術の91例で、外径/内腔径 0.70 が「DPC を要したか」の境目だった（症候性の虚血は0例）。<b>0.7 未満なら安全、という意味ではない。</b></p>
+  </div>
+</section>
+
+<section class="card">
+  <h2>送血管（VA） ― 流量の壁は送血圧</h2>
+  <figure>
+    <svg viewBox="0 0 360 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="送血管の径と流量ごとの推定送血圧。300 mmHgとの比較">
+      <text x="8" y="24" font-size="21" font-weight="700" fill="var(--ink)">3 L/分</text>
+      <text x="8" y="58" font-size="20" fill="var(--ink-2)">13.5</text>
+      <rect x="62" y="40" width="42" height="24" fill="var(--ink-3)"/><rect x="104" y="40" width="150" height="24" fill="var(--bad)"/>
+      <text x="262" y="59" font-size="20" font-weight="700" fill="var(--bad)">約 320</text>
+      <text x="8" y="92" font-size="20" fill="var(--ink-2)">15</text>
+      <rect x="62" y="74" width="42" height="24" fill="var(--ink-3)"/><rect x="104" y="74" width="102" height="24" fill="var(--good)"/>
+      <text x="262" y="93" font-size="20" font-weight="700" fill="var(--good)">約 240</text>
+      <text x="8" y="126" font-size="20" fill="var(--ink-2)">16.5</text>
+      <rect x="62" y="108" width="42" height="24" fill="var(--ink-3)"/><rect x="104" y="108" width="72" height="24" fill="var(--good)"/>
+      <text x="262" y="127" font-size="20" font-weight="700" fill="var(--good)">約 190</text>
+      <text x="8" y="168" font-size="21" font-weight="700" fill="var(--ink)">4 L/分</text>
+      <text x="8" y="202" font-size="20" fill="var(--ink-2)">15</text>
+      <rect x="62" y="184" width="42" height="24" fill="var(--ink-3)"/><rect x="104" y="184" width="171" height="24" fill="var(--bad)"/>
+      <text x="283" y="203" font-size="20" font-weight="700" fill="var(--bad)">約 355</text>
+      <text x="8" y="236" font-size="20" fill="var(--ink-2)">16.5</text>
+      <rect x="62" y="218" width="42" height="24" fill="var(--ink-3)"/><rect x="104" y="218" width="120" height="24" fill="var(--mod)"/>
+      <text x="262" y="237" font-size="20" font-weight="700" fill="var(--mod)">約 270</text>
+      <path d="M242 34 L242 250" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="242" y="274" font-size="20" font-weight="700" text-anchor="middle" fill="var(--ink)">300 mmHg</text>
+      <rect x="8" y="298" width="20" height="20" fill="var(--ink-3)"/>
+      <text x="36" y="316" font-size="20" fill="var(--ink-2)">MAP 70</text>
+      <rect x="136" y="298" width="20" height="20" fill="var(--good)"/>
+      <text x="164" y="316" font-size="20" fill="var(--ink-2)">カニューレの圧損</text>
+    </svg>
+    <figcaption>図4　左の数字が Fr。テルモ キャピオックスの添付文書（牛血・Ht 35%）の図を目視で読み、MAP 70 mmHg を足した推定値。人工肺と回路の圧損は含まない。赤は 300 超、橙は 300 に近い</figcaption>
+  </figure>
+  <ul>
+    <li><b>送血圧が 300 mmHg を超えたら原因を探す。通常の上限は 400 mmHg</b>（ELSO）。</li>
+    <li><b>15 Fr は約 3.5 L/分で 300 mmHg に達する計算。</b>4 L/分超を続けるなら 16.5〜17 Fr 以上を考える。人工肺の手前で測る圧は、さらに高く出る。</li>
+    <li><b>細径（17 Fr 未満）で下肢虚血は少ない</b>：OR 0.40（0.24–0.65）。死亡の差は示されていない。</li>
+    <li><b>15 Fr 群は 17〜24 Fr 群より刺入部出血が少なかった</b>（10% vs 28%）。代わりに流量指数は 1.7 vs 2.2 L/分/m² と低い。</li>
+    <li>日本の ECPR（SAVE-J II）では、<b>径と下肢虚血に差は無かった</b>。体重あたりの径が太い群は刺入部出血が多い（aOR 2.19）。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>太い管で得るもの、失うもの</h2>
+  <figure>
+    <svg viewBox="0 0 360 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="太いカニューレの利点と欠点の対比">
+      <rect x="8" y="8" width="344" height="94" rx="7" fill="var(--good-soft)" stroke="var(--good)"/>
+      <text x="22" y="36" font-size="21" font-weight="700" fill="var(--good)">得るもの</text>
+      <text x="22" y="64" font-size="20" fill="var(--ink-2)">・同じ流量を低い圧で流せる</text>
+      <text x="22" y="90" font-size="20" fill="var(--ink-2)">・流量を増やす余地</text>
+      <rect x="8" y="112" width="344" height="94" rx="7" fill="var(--bad-soft)" stroke="var(--bad)"/>
+      <text x="22" y="140" font-size="21" font-weight="700" fill="var(--bad)">失うもの</text>
+      <text x="22" y="168" font-size="20" fill="var(--ink-2)">・刺入部出血が増える</text>
+      <text x="22" y="194" font-size="20" fill="var(--ink-2)">・下肢虚血、静脈うっ滞</text>
+    </svg>
+    <figcaption>図5　必要流量が出る範囲で、いちばん無理のない太さを選ぶ</figcaption>
+  </figure>
+  <p><b>「太いほど助かる」とは言えない。</b>SAVE-J II では、体重あたりの径が太いほど生存退院は多い関連があったが、<b>主要評価項目の神経学的転帰には関連が無かった</b>。体重あたりの径は小柄な人ほど大きく出る指標で、体格の影響も混ざる。VV の ELSO レジストリでも、流量/径² を調整すると<b>脱血管の径は28日院内死亡と関連しなかった</b>（HR 1.00、0.95–1.06）。</p>
+</section>
+
+<section class="card">
+  <h2>DPC ― ELSO は原則として推奨</h2>
+  <ul class="chk">
+    <li><b>いつ</b>　最初から入れる前提で考える。ECPR では循環確立を優先し、<b>4時間以内</b>が目安</li>
+    <li><b>どこに</b>　送血管と同側の浅大腿動脈へ、順行性に</li>
+    <li><b>太さ</b>　6〜8 Fr。流量 100 mL/分以上を目標にする</li>
+    <li><b>見張り</b>　下肢 NIRS。StO₂ 50% 超（できれば 60% 超）、左右差 20% 未満</li>
+  </ul>
+  <p>予防的 DPC は下肢虚血の減少と関連する（SAVE-J II で OR 0.20、0.07–0.55）。メタ解析では、DPC の効果は<b>径によらなかった</b>。<b>カニューレの位置異常は虚血の増加と関連する</b>（OR 3.81）ので、虚血を見たら径だけでなく位置も疑う。</p>
+</section>
+
+<section class="card">
+  <h2>脱血管 ― 水の図は楽観的</h2>
+  <figure>
+    <svg viewBox="0 0 360 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="23 Frと25 Frの脱血管で吸引圧がマイナス100 mmHgに達する流量。水と患者の比較">
+      <text x="8" y="26" font-size="21" font-weight="700" fill="var(--ink)">23 Fr</text>
+      <text x="8" y="60" font-size="20" fill="var(--ink-2)">水</text>
+      <rect x="62" y="42" width="198" height="24" fill="var(--line-strong)"/>
+      <text x="270" y="61" font-size="20" fill="var(--ink-2)">6.6</text>
+      <text x="8" y="94" font-size="20" fill="var(--ink-2)">患者</text>
+      <rect x="62" y="76" width="141" height="24" fill="var(--accent)"/>
+      <text x="213" y="96" font-size="22" font-weight="700" fill="var(--accent)">4.7 L/分</text>
+      <text x="8" y="142" font-size="21" font-weight="700" fill="var(--ink)">25 Fr</text>
+      <text x="8" y="176" font-size="20" fill="var(--ink-2)">水</text>
+      <rect x="62" y="158" width="237" height="24" fill="var(--line-strong)"/>
+      <text x="309" y="177" font-size="20" fill="var(--ink-2)">7.9</text>
+      <text x="8" y="210" font-size="20" fill="var(--ink-2)">患者</text>
+      <rect x="62" y="192" width="165" height="24" fill="var(--accent)"/>
+      <text x="237" y="212" font-size="22" font-weight="700" fill="var(--accent)">5.5 L/分</text>
+      <text x="8" y="250" font-size="20" font-weight="700" fill="var(--bad)">実際に引けるのは水の約7割</text>
+    </svg>
+    <figcaption>図6　吸引圧が約 −100 mmHg に達する流量（VV 15例）。−100 は著者の設定値で、転帰で検証された閾値ではない。他の Fr の実測値は見つからない</figcaption>
+  </figure>
+  <h3>VV は脱血管が主役</h3>
+  <ul>
+    <li><b>4.5〜5 L/分を見込むなら 23 Fr では余裕が乏しく、25 Fr を考える。</b>静脈径が許すかを先に確かめる。</li>
+    <li><b>将来の需要を見込んで選ぶ。</b>ただし太すぎる管は静脈うっ滞・血管損傷・DVT を招きうる。</li>
+    <li><b>足りないときは脱血管の追加も考える。</b>太い管への入れ替えだけが手ではない。</li>
+    <li>離脱後のカニューレ関連血栓は <b>62%</b>。適正な径でも起こるので、<b>抜去後は全例エコー</b>で確認する。</li>
+  </ul>
+  <h3>VA は送血管とのつり合い</h3>
+  <ul>
+    <li>模擬回路では、<b>脱血管を太くして最大流量が伸びたのは、送血管も太いときだけ</b>。21→25 Fr の上乗せは、送血 15 Fr なら 0.2、送血 21 Fr なら 0.8 L/分。</li>
+    <li><b>送血 15 Fr なら、脱血管だけを太くしても得は小さい。</b></li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>返血管（VV）も流量を絞る</h2>
+  <p>右内頸静脈の返血は <b>17〜23 Fr</b>。回路モデルでは、<b>返血管を 14→18 Fr にしたほうが、脱血管を 18→22 Fr にするより流量が増えた</b>。脱血管を太くしても流量が出ないときは、返血側も見直す。</p>
+  <p><b>二腔カニューレ（1本で脱血と返血）</b>は離床しやすいが、2本法より高い流量を得にくいことがある。挿入は透視か経食道エコーで誘導する。高流量が要る見込みなら、最初から2本法を考える。</p>
+</section>
+
+<section class="card">
+  <h2>当てはめてみる</h2>
+  <div class="nums">
+    <div class="num"><span class="k">ECPR・50 kg・大腿動脈の内腔 7 mm</span><span class="v">送血 15 Fr ＋ DPC</span><span class="n">上限は 7 × 2 ＝ 14 Fr。だが 13.5 Fr では 3 L/分で 300 mmHg を超える見込み。15 Fr は比 0.71 とわずかに超えるので、DPC を前提に選ぶ</span></div>
+    <div class="num"><span class="k">心原性ショック・70 kg・内腔 9 mm</span><span class="v">送血 16.5〜17 Fr</span><span class="n">上限は 18 Fr。4 L/分でも送血圧は 300 mmHg を下回る計算（人工肺の圧損は別）。DPC は原則どおり検討</span></div>
+    <div class="num"><span class="k">VV・目標 5 L/分・大腿静脈の内腔 13 mm</span><span class="v">脱血 25 Fr</span><span class="n">上限は 26 Fr。23 Fr は 4.7 L/分で −100 mmHg に達し、余裕が無い</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>穿刺直前に声に出す</h2>
+  <ul class="chk">
+    <li><b>流量</b>　「目標は何 L/分」。体重と、VA か VV か、全補助か部分補助かを言う</li>
+    <li><b>血管</b>　「内腔は何 mm、上限は何 Fr」。動脈と静脈の両方を言う</li>
+    <li><b>選択</b>　「送血は何 Fr、脱血は何 Fr」。1サイズ細い管も手元に置く。入らないときに無理に進めない</li>
+    <li><b>長さ</b>　脱血管の先端が右房に届く有効長か。同じ Fr でも長さと側孔で流量は変わる</li>
+    <li><b>DPC</b>　「同側に何 Fr を、いつ入れるか」。キットを先に出しておく</li>
+    <li><b>ガイド</b>　穿刺はリアルタイムのエコーで行い、ワイヤーが目的の血管にあることを確かめてから拡張する</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>流量が出ない ― Fr のせいにする前に</h2>
+  <figure>
+    <svg viewBox="0 0 360 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="流量が出ないときに脱血側と送血側を見分ける図">
+      <rect x="8" y="8" width="344" height="120" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/>
+      <text x="22" y="36" font-size="21" font-weight="700" fill="var(--accent)">脱血圧が強い陰圧</text>
+      <text x="22" y="64" font-size="20" fill="var(--ink-2)">・血管内容量の不足</text>
+      <text x="22" y="90" font-size="20" fill="var(--ink-2)">・先端の位置、屈曲</text>
+      <text x="22" y="116" font-size="20" fill="var(--ink-2)">・胸腔内圧／腹腔内圧の上昇</text>
+      <rect x="8" y="136" width="344" height="120" rx="7" fill="var(--bad-soft)" stroke="var(--bad)"/>
+      <text x="22" y="164" font-size="21" font-weight="700" fill="var(--bad)">送血圧が高い</text>
+      <text x="22" y="192" font-size="20" fill="var(--ink-2)">・患者の血圧が高い</text>
+      <text x="22" y="218" font-size="20" fill="var(--ink-2)">・送血管やチューブの屈曲</text>
+      <text x="22" y="244" font-size="20" fill="var(--ink-2)">・人工肺の血栓</text>
+    </svg>
+    <figcaption>図7　これらを除いて、なお足りなければ Fr 不足を考える</figcaption>
+  </figure>
+</section>
+
+<section class="card">
+  <h2>国内製品 ― 在庫を先に確認</h2>
+  <table class="kv">
+    <tr><th>製品</th><th>添付文書で確認したサイズ（Fr）</th></tr>
+    <tr><td class="k">テルモ</td><td>送血 13.5／15／16.5<br>脱血 18／19.5／21</td></tr>
+    <tr><td class="k">MERA</td><td>（泉工医科）<br>送血 14〜22<br>脱血 18〜28</td></tr>
+    <tr><td class="k">Getinge HLS</td><td>脱血 19／21／23／25／29<br>送血の国内サイズは未確認</td></tr>
+  </table>
+  <p><b>確認したテルモのキットには 23 Fr 以上が無い。</b>VV で 23〜25 Fr を使うなら、別製品が要る。テルモは2017年版の添付文書で、後継品は未確認。供給状況も変わるので、<b>院内の在庫サイズと圧流量図を平時に一覧にしておく</b>。</p>
+</section>
+
+<section class="card">
+  <h2>やってはいけない</h2>
+  <ul>
+    <li><b>✕「内腔径 × 3」で選ぶ</b>　血管を塞ぐ幾何学的な上限であって、適正サイズではない。</li>
+    <li><b>✕ 水の圧流量図をそのまま信じる</b>　血液では、同じ流量に要る脱血圧が 10〜350% 高い。</li>
+    <li><b>✕「15 Fr で 4 L/分以上出る」を当てにする</b>　ELSO の記載にはあるが、国内製品の牛血データでは余裕が無い。</li>
+    <li><b>✕ 細い送血管だから DPC は不要と決める</b>　細径でも虚血は起こる。</li>
+  </ul>
+</section>
+
+<footer>
+  <p><b>根拠の強さ</b>　標準サイズは専門家合意、虚血・出血は観察研究、流量は模擬回路と少数例の実測。サイズを割り付けた RCT は見つかっていない。下肢虚血の比較は適応交絡を含む。</p>
+  <p><b>主な出典（PMID）</b>　ELSO VA 34339398（訂正記事の内容は未確認）／ELSO ECPR 33627592／ELSO VV 33965970／ELSO 超音波 41588617／ELSO General Guidelines v1.4／細径と DPC のメタ解析 35523371、38446827／15 Fr 比較 25746030／SAVE-J II 39864827、41467753／径比 0.70 38504184／アジア人の血管径 22521376／VV レジストリ 37141537／脱血圧の実測 35184088、30966909／回路モデル 38783767、41779074／血栓 30855325／VV の流量比 23291732／梅井 2017（人工臓器 46:208）／テルモ・泉工医科・Getinge の添付文書</p>
+  <p>ECMOカニューレ Fr選択ポケットカード ／ 2027-01-01 作成　最終判断は施設のプロトコル、使用製品の添付文書、最新のガイドラインに従うこと。</p>
+</footer>
+
+</div>
+<script>
+if ('serviceWorker' in navigator) {
+  addEventListener('load', function () {
+    navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
