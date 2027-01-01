@@ -117,6 +117,15 @@ legend{padding:0;color:var(--muted);font-size:16px;margin-bottom:4px}
 .fig .fr{display:flex;justify-content:space-between;gap:12px;font-size:16px;font-variant-numeric:tabular-nums;margin-top:8px}
 .fig .b{height:12px;border-radius:3px;background:var(--panel2);overflow:hidden}
 .fig .b i{display:block;height:100%;background:var(--accent)}
+.board{background:var(--panel);border-radius:10px;padding:12px 14px;margin:12px 0}
+.board .hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.cards{display:flex;gap:4px}
+.card{display:flex;align-items:center;justify-content:center;width:42px;height:48px;border-radius:5px;background:#f4f5f2;font-size:21px;font-weight:700;line-height:1;color:#22282b}
+.card.h{color:#c22a2a}.card.d{color:#1f5fc4}.card.c{color:#1c7a3a}.card.s{background:#f4f5f2;color:#22282b}
+.card.turn{margin-left:12px}
+.board .hd b{font-size:19px}
+.board .who{color:var(--muted);font-size:16px;line-height:1.45;margin:8px 0 0}
+.board .act{color:var(--accent);font-weight:700;margin:2px 0 6px;line-height:1.5;overflow-wrap:anywhere}
 .src{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);overflow-wrap:anywhere}
 @media (min-width:700px){dialog{margin:auto;border-bottom:1px solid var(--line);border-radius:14px}}
 </style>
@@ -260,6 +269,7 @@ function cleanMatchups(a){
   return out;
 }
 /* ===== 記事の要約 ===== 文章はファイルから取り込む。公開ページには含めない */
+const CARDS=/^(?:[2-9TJQKA][shdc]){1,5}$/;
 const FMT={mtt:'トーナメント',cash:'キャッシュ'};
 function cleanArticles(a){
   if(a===undefined)return [];
@@ -270,7 +280,7 @@ function cleanArticles(a){
     ids.add(r.id);
     const f=r.fig,rows=f?L(f.rows).filter(x=>x&&S(x.l)&&pct(x.v)).map(x=>({l:x.l,v:x.v,t:S(x.t)})):[];
     out.push({id:r.id,title:r.title,orig:S(r.orig),url:/^https:\/\//.test(S(r.url))?r.url:'',author:S(r.author),date:S(r.date),cat:S(r.cat)||'その他',
-      concl:S(r.concl),cond:S(r.cond),points:L(r.points).filter(x=>x&&S(x.h)).map(x=>({h:x.h,body:S(x.body)})),
+      concl:S(r.concl),cond:S(r.cond),points:L(r.points).filter(x=>x&&S(x.h)).map(x=>({h:x.h,body:S(x.body),boards:L(x.boards).filter(b=>b&&CARDS.test(S(b.cards))).map(b=>({cards:b.cards,turn:CARDS.test(S(b.turn))?b.turn:'',name:S(b.name),who:S(b.who),act:S(b.act),body:S(b.body)}))})),
       fig:rows.length?{title:S(f.title),rows}:null,
       refs:L(r.refs).filter(x=>x&&Object.hasOwn(FMT,x.fmt)&&PRE.includes(x.hero)&&PRE.includes(x.vil)&&x.hero!==x.vil&&Object.hasOwn(POTS,x.pot)).map(({fmt,hero,vil,pot})=>({fmt,hero,vil,pot})),
       memo:S(r.memo),star:!!r.star});
@@ -338,13 +348,21 @@ function articleList(){
   const words=norm($('#q').value.trim()).split(/\s+/).filter(Boolean),star=ui.filter==='star';
   if(!db.articles.length)return [el('p',{className:'empty',textContent:'記事はまだありません。メニューの「ファイルの内容を追加する」から、記事のファイルを選んでください。'})];
   const a=db.articles.filter(x=>{
-    const text=norm([x.title,x.orig,x.author,x.cat,x.concl,x.cond,x.memo,...x.points.flatMap(p=>[p.h,p.body]),...x.refs.map(r=>muName(r)+' '+r.hero+'vs'+r.vil+' '+POTS[r.pot])].join('\n'));
+    const text=norm([x.title,x.orig,x.author,x.cat,x.concl,x.cond,x.memo,...x.points.flatMap(p=>[p.h,p.body,...p.boards.flatMap(b=>[b.name,b.who,b.act,b.body])]),...x.refs.map(r=>muName(r)+' '+r.hero+'vs'+r.vil+' '+POTS[r.pot])].join('\n'));
     return (!star||x.star)&&words.every(w=>text.includes(w));
   });
   if(!a.length)return [el('p',{className:'empty',textContent:words.length?'「'+$('#q').value.trim()+'」に合う記事はありません。':'★を付けた記事はまだありません。'})];
   return [...new Set(a.map(x=>x.cat))].flatMap(c=>[el('h2',{className:'pot',textContent:c}),el('div',{},...a.filter(x=>x.cat===c).map(artRow))]);
 }
 const bullets=t=>el('ul',{},...t.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>el('li',{textContent:x})));
+const SUIT={s:['♠','スペード'],h:['♥','ハート'],d:['♦','ダイヤ'],c:['♣','クラブ']};
+function boardView(b){
+  const one=(c,t)=>el('span',{className:'card '+c[1]+(t?' turn':''),textContent:c[0]+SUIT[c[1]][0]}),cs=b.cards.match(/../g),ts=b.turn?b.turn.match(/../g):[];
+  const say=a=>a.map(c=>SUIT[c[1]][1]+'の'+c[0]).join('、');
+  const row=el('div',{className:'cards',role:'img',ariaLabel:say(cs)+ts.map((c,i)=>'、'+(i?'リバー ':'ターン ')+say([c])).join('')},...cs.map(c=>one(c)),...ts.map(c=>one(c,true)));
+  return el('div',{className:'board'},el('div',{className:'hd'},row,el('b',{textContent:b.name})),
+    ...(b.who?[el('p',{className:'who',textContent:b.who})]:[]),...(b.act?[el('p',{className:'act',textContent:b.act})]:[]),...(b.body?[bullets(b.body)]:[]));
+}
 function articleView(a){
   $('#muTitle').textContent='記事';
   const out=[el('div',{className:'top',style:'display:flex;align-items:flex-start'},el('h2',{className:'atitle',style:'flex:1',textContent:a.title}),
@@ -356,10 +374,10 @@ function articleView(a){
     const i=el('i');i.style.width=x.v+'%';
     return [el('div',{className:'fr'},el('span',{textContent:x.l}),el('b',{textContent:x.t||x.v+'%'})),el('div',{className:'b',ariaHidden:true},i)];
   })));
-  for(const p of a.points)out.push(el('section',{className:'point'},el('h3',{textContent:p.h}),bullets(p.body)));
+  for(const p of a.points)out.push(el('section',{className:'point'},el('h3',{textContent:p.h}),...(p.body?[bullets(p.body)]:[]),...p.boards.map(boardView)));
   if(a.url)out.push(el('a',{className:'src',href:a.url,target:'_blank',rel:'noopener noreferrer',textContent:'元の記事と図を開く（英語）↗'}));
   if(a.orig)out.push(el('p',{className:'sub',style:'margin:0',textContent:a.orig}));
-  out.push(el('p',{className:'hint',style:'margin:8px 0 22px',textContent:'本文をもとにした短い要約です。ハンドごとの頻度は元の記事の図で確認してください。'}));
+  out.push(el('p',{className:'hint',style:'margin:8px 0 22px',textContent:'本文をもとにした短い要約です。ハンドごとの頻度は元の記事の図で確認してください。r＝レインボー、tt＝ツートーン、m＝モノトーン。元の記事にスートの指定がないボードの絵は、スートを一例で表しています。'}));
   const memo=el('textarea',{className:'short',value:a.memo,oninput:()=>{a.memo=memo.value;save()}});memo.id='artMemo';
   out.push(el('label',{className:'field'},el('span',{textContent:'自分のメモ（自動で保存）'}),memo));
   if(a.refs.length)out.push(el('h3',{className:'street',textContent:'関連するポジション'}),el('div',{className:'chips'},...a.refs.flatMap(r=>{
