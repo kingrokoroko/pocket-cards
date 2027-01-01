@@ -32,8 +32,8 @@ button:disabled{opacity:.4;cursor:default}
 header{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
 h1{font-size:21px;margin:0;line-height:1.3}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px}
-.seg button{border:0;background:none;color:var(--muted);font-weight:700}
+.seg{display:grid;grid-template-columns:1.3fr 1.1fr .8fr;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px}
+.seg button{padding:6px 2px;border:0;background:none;color:var(--muted);font-weight:700}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 input[type=search],.field input,.field textarea,.field select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:46px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
@@ -103,6 +103,21 @@ legend{padding:0;color:var(--muted);font-size:16px;margin-bottom:4px}
 .err{color:var(--bad);font-size:16px;margin:0 0 12px}
 .todo{margin:22px 0}
 .todo p{margin:0 0 8px;color:var(--muted);font-size:16px}
+/* 記事 */
+.mu .t{font-size:18px;line-height:1.45}
+.mu span{min-width:0;overflow-wrap:anywhere}
+.atitle{font-size:22px;line-height:1.4;margin:10px 0 4px}
+.point{margin:18px 0}
+.point h3{font-size:18px;line-height:1.45;margin:0 0 4px}
+.point ul{margin:0;padding-left:1.15em}
+.point li{margin:4px 0;overflow-wrap:anywhere}
+.point li::marker{color:var(--muted)}
+.fig{background:var(--panel);border-radius:10px;padding:12px 14px;margin:18px 0}
+.fig figcaption{font-weight:700;margin-bottom:8px;line-height:1.45}
+.fig .fr{display:flex;justify-content:space-between;gap:12px;font-size:16px;font-variant-numeric:tabular-nums;margin-top:8px}
+.fig .b{height:12px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.fig .b i{display:block;height:100%;background:var(--accent)}
+.src{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);overflow-wrap:anywhere}
 @media (min-width:700px){dialog{margin:auto;border-bottom:1px solid var(--line);border-radius:14px}}
 </style>
 
@@ -132,8 +147,8 @@ legend{padding:0;color:var(--muted);font-size:16px;margin-bottom:4px}
   <header><h1>ポーカー戦略ノート</h1><button id="menuBtn">メニュー</button></header>
   <div id="warn" role="alert" hidden></div>
   <div class="bar" id="detailBar" hidden><div class="detail"><button id="backBtn" aria-label="一覧へ戻る">←</button><h2 id="muTitle"></h2><button id="muEdit">設定</button></div></div>
-  <div class="bar" id="fmtBar"><div class="seg" role="group" aria-label="ゲーム形式">
-    <button data-fmt="mtt">トーナメント</button><button data-fmt="cash">キャッシュ 6-max</button>
+  <div class="bar" id="fmtBar"><div class="seg" role="group" aria-label="表示する内容">
+    <button data-fmt="mtt">トーナメント</button><button data-fmt="cash">キャッシュ</button><button id="artTab">記事</button>
   </div></div>
   <input type="search" id="q" placeholder="傾向を検索（例：Aハイ）" aria-label="傾向を検索" autocomplete="off">
   <div class="filters" id="filters" role="group" aria-label="絞り込み">
@@ -244,12 +259,31 @@ function cleanMatchups(a){
   }
   return out;
 }
-const seedDB=()=>({app:'poker-strategy',v:2,matchups:seedMatchups()});
+/* ===== 記事の要約 ===== 文章はファイルから取り込む。公開ページには含めない */
+const FMT={mtt:'トーナメント',cash:'キャッシュ'};
+function cleanArticles(a){
+  if(a===undefined)return [];
+  if(!Array.isArray(a))return null;
+  const S=x=>typeof x==='string'?x:'',L=x=>Array.isArray(x)?x:[],ids=new Set(),out=[];
+  for(const r of a){
+    if(!r||!S(r.id)||ids.has(r.id)||!S(r.title))return null;
+    ids.add(r.id);
+    const f=r.fig,rows=f?L(f.rows).filter(x=>x&&S(x.l)&&pct(x.v)).map(x=>({l:x.l,v:x.v,t:S(x.t)})):[];
+    out.push({id:r.id,title:r.title,orig:S(r.orig),url:/^https:\/\//.test(S(r.url))?r.url:'',author:S(r.author),date:S(r.date),cat:S(r.cat)||'その他',
+      concl:S(r.concl),cond:S(r.cond),points:L(r.points).filter(x=>x&&S(x.h)).map(x=>({h:x.h,body:S(x.body)})),
+      fig:rows.length?{title:S(f.title),rows}:null,
+      refs:L(r.refs).filter(x=>x&&Object.hasOwn(FMT,x.fmt)&&PRE.includes(x.hero)&&PRE.includes(x.vil)&&x.hero!==x.vil&&Object.hasOwn(POTS,x.pot)).map(({fmt,hero,vil,pot})=>({fmt,hero,vil,pot})),
+      memo:S(r.memo),star:!!r.star});
+  }
+  return out;
+}
+const seedDB=()=>({app:'poker-strategy',v:2,matchups:seedMatchups(),articles:[]});
 /* 読み込みデータの検証。不正なら null。v1（ポジション別が無い版）は keep か初期項目で始める */
 function clean(d,keep){
   if(!d||d.app!=='poker-strategy'||![1,2].includes(d.v))return null;
   const matchups=d.v===1?(keep||seedMatchups()):cleanMatchups(d.matchups);
-  return matchups&&{app:d.app,v:2,matchups};
+  const articles=cleanArticles(d.articles);
+  return matchups&&articles&&{app:d.app,v:2,matchups,articles};
 }
 function warn(t){$('#warn').textContent=t;$('#warn').hidden=!t}
 function load(){
@@ -273,24 +307,72 @@ function save(){
   try{localStorage.setItem(KEY,JSON.stringify(db));return true}
   catch(e){warn('保存できませんでした。メニューからバックアップを書き出してください。');return false}
 }
-let db=load(), ui={fmt:'mtt',filter:'all',mu:(history.state&&history.state.mu)||null};
-try{const u=JSON.parse(localStorage.getItem(KEY+'.ui'));if(u&&['mtt','cash'].includes(u.fmt)){ui.fmt=u.fmt}}catch(e){}
-const saveUI=()=>{try{localStorage.setItem(KEY+'.ui',JSON.stringify({fmt:ui.fmt}))}catch(e){}};
+let db=load(), ui={fmt:'mtt',tab:'pos',filter:'all',mu:(history.state&&history.state.mu)||null,art:(history.state&&history.state.art)||null};
+try{const u=JSON.parse(localStorage.getItem(KEY+'.ui'));if(u&&['mtt','cash'].includes(u.fmt)){ui.fmt=u.fmt;if(u.tab==='art')ui.tab='art'}}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(KEY+'.ui',JSON.stringify({fmt:ui.fmt,tab:ui.tab}))}catch(e){}};
 
 function el(tag,props,...kids){const e=document.createElement(tag);for(const k in props||{}){if(k.startsWith('aria'))e.setAttribute('aria-'+k.slice(4).toLowerCase(),props[k]);else e[k]=props[k]}e.append(...kids);return e}
 const norm=s=>s.normalize('NFKC').toLowerCase();
 const today=()=>{const d=new Date();return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()};
 
 const curMu=()=>db.matchups.find(m=>m.id===ui.mu);
+const curArt=()=>db.articles.find(a=>a.id===ui.art);
 function render(){
-  const m=curMu();
+  const m=curMu(),a=m?null:curArt(),art=ui.tab==='art',detail=!!(m||a);
   if(m)ui.fmt=m.fmt;
-  $('#detailBar').hidden=!m;document.body.classList.toggle('in-detail',!!m);
-  for(const x of ['#fmtBar','#q','#filters','header'])$(x).hidden=!!m;
+  $('#detailBar').hidden=!detail;document.body.classList.toggle('in-detail',detail);
+  for(const x of ['#fmtBar','#q','#filters','header'])$(x).hidden=detail;
+  $('#muEdit').hidden=!m;$('#addBtn').hidden=!m&&(art||!!a);
   $('#addBtn').textContent=m?'＋ 傾向を書く':'＋ ポジションを追加';
-  document.querySelectorAll('[data-fmt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fmt===ui.fmt));
+  $('#q').placeholder=art?'記事を検索（例：ICM）':'傾向を検索（例：Aハイ）';$('#q').ariaLabel=art?'記事を検索':'傾向を検索';
+  document.querySelectorAll('[data-fmt]').forEach(b=>b.setAttribute('aria-pressed',!art&&b.dataset.fmt===ui.fmt));
+  $('#artTab').setAttribute('aria-pressed',art);
   document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===ui.filter));
-  $('#list').replaceChildren(...(m?detailView(m):listView()));
+  $('#list').replaceChildren(...(m?detailView(m):a?articleView(a):art?articleList():listView()));
+}
+/* 自分と相手の向きは問わず、同じ組み合わせなら関連ありとする */
+const related=(r,m)=>r.fmt===m.fmt&&r.pot===m.pot&&(r.hero===m.hero&&r.vil===m.vil||r.hero===m.vil&&r.vil===m.hero);
+const artRow=a=>el('button',{className:'mu',onclick:()=>openArt(a.id)},
+  el('span',{},el('b',{className:'t',textContent:(a.star?'★ ':'')+a.title}),el('small',{textContent:[a.date,a.memo?'メモあり':''].filter(Boolean).join('　')})));
+function articleList(){
+  const words=norm($('#q').value.trim()).split(/\s+/).filter(Boolean),star=ui.filter==='star';
+  if(!db.articles.length)return [el('p',{className:'empty',textContent:'記事はまだありません。メニューの「ファイルの内容を追加する」から、記事のファイルを選んでください。'})];
+  const a=db.articles.filter(x=>{
+    const text=norm([x.title,x.orig,x.author,x.cat,x.concl,x.cond,x.memo,...x.points.flatMap(p=>[p.h,p.body]),...x.refs.map(r=>muName(r)+' '+r.hero+'vs'+r.vil+' '+POTS[r.pot])].join('\n'));
+    return (!star||x.star)&&words.every(w=>text.includes(w));
+  });
+  if(!a.length)return [el('p',{className:'empty',textContent:words.length?'「'+$('#q').value.trim()+'」に合う記事はありません。':'★を付けた記事はまだありません。'})];
+  return [...new Set(a.map(x=>x.cat))].flatMap(c=>[el('h2',{className:'pot',textContent:c}),el('div',{},...a.filter(x=>x.cat===c).map(artRow))]);
+}
+const bullets=t=>el('ul',{},...t.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>el('li',{textContent:x})));
+function articleView(a){
+  $('#muTitle').textContent='記事';
+  const out=[el('div',{className:'top',style:'display:flex;align-items:flex-start'},el('h2',{className:'atitle',style:'flex:1',textContent:a.title}),
+    el('button',{className:'star',textContent:a.star?'★':'☆',ariaPressed:a.star,ariaLabel:'重要',onclick:()=>{a.star=!a.star;save();render()}})),
+    el('p',{className:'sub',style:'margin:0',textContent:[a.author,a.date].filter(Boolean).join('、')})];
+  if(a.concl)out.push(el('p',{className:'sum',textContent:a.concl}));
+  if(a.cond)out.push(el('p',{className:'cond',textContent:'前提：'+a.cond}));
+  if(a.fig)out.push(el('figure',{className:'fig'},el('figcaption',{textContent:a.fig.title}),...a.fig.rows.flatMap(x=>{
+    const i=el('i');i.style.width=x.v+'%';
+    return [el('div',{className:'fr'},el('span',{textContent:x.l}),el('b',{textContent:x.t||x.v+'%'})),el('div',{className:'b',ariaHidden:true},i)];
+  })));
+  for(const p of a.points)out.push(el('section',{className:'point'},el('h3',{textContent:p.h}),bullets(p.body)));
+  if(a.url)out.push(el('a',{className:'src',href:a.url,target:'_blank',rel:'noopener noreferrer',textContent:'元の記事と図を開く（英語）↗'}));
+  if(a.orig)out.push(el('p',{className:'sub',style:'margin:0',textContent:a.orig}));
+  out.push(el('p',{className:'hint',style:'margin:8px 0 22px',textContent:'本文をもとにした短い要約です。ハンドごとの頻度は元の記事の図で確認してください。'}));
+  const memo=el('textarea',{className:'short',value:a.memo,oninput:()=>{a.memo=memo.value;save()}});memo.id='artMemo';
+  out.push(el('label',{className:'field'},el('span',{textContent:'自分のメモ（自動で保存）'}),memo));
+  if(a.refs.length)out.push(el('h3',{className:'street',textContent:'関連するポジション'}),el('div',{className:'chips'},...a.refs.flatMap(r=>{
+    const hit=db.matchups.filter(m=>related(r,m)),name=x=>muName(x)+'（'+POTS[x.pot]+'）';
+    return hit.length?hit.map(m=>el('button',{textContent:name(m)+' →',onclick:()=>openMu(m.id)}))
+      :[el('button',{textContent:'＋ '+name(r)+'を追加',onclick:()=>{const id=uid();db.matchups.push({id,...r,stack:'',sum:'',cond:'',trends:[]});save();openMu(id)}})];
+  })));
+  out.push(el('button',{className:'plain danger',style:'margin-top:26px',textContent:'この記事を削除',onclick:()=>{
+    if(a.memo&&!confirm('書いたメモも消えます。この記事を削除しますか？'))return;
+    const i=db.articles.indexOf(a);db.articles.splice(i,1);save();if(history.state&&history.state.art)history.back();else{ui.art=null;render()}
+    toast('削除しました',()=>db.articles.splice(i,0,a));
+  }}));
+  return out;
 }
 function listView(){
   const all=db.matchups.filter(m=>m.fmt===ui.fmt), q=norm($('#q').value.trim()), out=[];
@@ -313,8 +395,9 @@ function listView(){
   return out.length?out:[el('p',{className:'empty',textContent:'ポジションがありません。下のボタンから追加してください。'})];
 }
 let listY=0;
-function openMu(id){listY=scrollY;history.pushState({mu:id},'');ui.mu=id;render();scrollTo(0,0)}
-addEventListener('popstate',e=>{ui.mu=(e.state&&e.state.mu)||null;render();scrollTo(0,ui.mu?0:listY)});
+function go(state){if(!ui.mu&&!ui.art)listY=scrollY;history.pushState(state,'');ui.mu=state.mu||null;ui.art=state.art||null;render();scrollTo(0,0)}
+const openMu=id=>go({mu:id}),openArt=id=>go({art:id});
+addEventListener('popstate',e=>{ui.mu=(e.state&&e.state.mu)||null;ui.art=(e.state&&e.state.art)||null;render();scrollTo(0,ui.mu||ui.art?0:listY)});
 function detailView(m){
   $('#muTitle').textContent=muName(m);
   const out=[el('p',{className:'sub',style:'margin:4px 0',textContent:POTS[m.pot]+'（'+(m.fmt==='mtt'?'トーナメント':'キャッシュ')+'）。'+describe(m)})];
@@ -328,6 +411,8 @@ function detailView(m){
   const done=new Set(m.trends.filter(t=>t.street==='flop').flatMap(t=>t.boards)), rest=BOARDS.filter(b=>!done.has(b));
   if(rest.length)out.push(el('div',{className:'todo'},el('p',{textContent:'フロップでまだ書いていない分類（押すと書き始めます）'}),
     el('div',{className:'chips'},...rest.map(b=>el('button',{textContent:b,onclick:()=>openTrend(null,b)})))));
+  const arts=db.articles.filter(x=>x.refs.some(r=>related(r,m)));
+  if(arts.length)out.push(el('h3',{className:'street',textContent:'関連する記事'}),el('div',{},...arts.map(artRow)));
   return out;
 }
 function mixView(node,freq){
@@ -477,7 +562,13 @@ function merge(d){
     t.stack=m.stack;t.sum=t.sum||m.sum;t.cond=t.cond||m.cond;
     for(const n of m.trends)if(t.trends.some(x=>x.id===n.id))skipped++;else{t.trends.push(n);added++}
   }
-  return [added,skipped];
+  let arts=0,updated=0; // 同じ記事は要約だけ新しくし、メモと★は残す
+  for(const n of d.articles){
+    const i=db.articles.findIndex(x=>x.id===n.id);
+    if(i<0){db.articles.push(n);arts++}
+    else{const o=db.articles[i];db.articles[i]={...n,memo:o.memo||n.memo,star:o.star||n.star};if(JSON.stringify(db.articles[i])!==JSON.stringify(o))updated++}
+  }
+  return [added,skipped,arts,updated];
 }
 let adding=false;
 $('#impBtn').onclick=()=>{adding=false;$('#file').click()};
@@ -487,20 +578,22 @@ $('#file').onchange=async e=>{
   let d=null;try{d=clean(JSON.parse(await f.text()),db.matchups)}catch(x){}
   if(!d){alert('このファイルは読み込めません。このアプリで書き出したJSONを選んでください。');return}
   if(adding){
-    const old=JSON.parse(JSON.stringify(db)),[n,k]=merge(d);save();render();$('#menuDlg').close();
-    toast(n?'傾向を'+n+'件追加しました'+(k?'（登録済み'+k+'件は除外）':''):'新しく追加する傾向はありませんでした',n?()=>{db=old}:null);return;
+    const old=JSON.parse(JSON.stringify(db)),[n,k,na,nu]=merge(d);if(na&&!n){ui.tab='art';saveUI()}save();render();$('#menuDlg').close();
+    const msg=[n?'傾向を'+n+'件追加'+(k?'（登録済み'+k+'件は除外）':''):'',na?'記事を'+na+'本追加':'',nu?'記事を'+nu+'本更新':''].filter(Boolean).join('、');
+    toast(msg?msg+'しました':'新しく追加する内容はありませんでした',msg?()=>{db=old}:null);return;
   }
-  if(confirm('今の内容を、ファイルの内容（傾向'+d.matchups.reduce((a,m)=>a+m.trends.length,0)+'件）に置き換えますか？'))replaceAll(d,'読み込みました');
+  if(confirm('今の内容を、ファイルの内容（傾向'+d.matchups.reduce((a,m)=>a+m.trends.length,0)+'件、記事'+d.articles.length+'本）に置き換えますか？'))replaceAll(d,'読み込みました');
 };
-$('#resetBtn').onclick=()=>{if(confirm('書いた傾向がすべて消えて最初の状態に戻ります。よろしいですか？'))replaceAll(seedDB(),'最初の状態に戻しました')};
+$('#resetBtn').onclick=()=>{if(confirm('書いた傾向と記事がすべて消えて最初の状態に戻ります。よろしいですか？'))replaceAll(seedDB(),'最初の状態に戻しました')};
 
-document.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{ui.fmt=b.dataset.fmt;saveUI();render();scrollTo(0,0)});
+document.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{ui.fmt=b.dataset.fmt;ui.tab='pos';saveUI();render();scrollTo(0,0)});
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{ui.filter=b.dataset.filter;render()});
+$('#artTab').onclick=()=>{ui.tab='art';saveUI();render();scrollTo(0,0)};
 $('#q').oninput=render;
 $('#addBtn').onclick=()=>curMu()?openTrend(null):openMuEdit(null);
-$('#backBtn').onclick=()=>{if(history.state&&history.state.mu)history.back();else{ui.mu=null;render()}};
+$('#backBtn').onclick=()=>{if(history.state&&(history.state.mu||history.state.art))history.back();else{ui.mu=ui.art=null;render()}};
 /* 別タブでの編集を取り込む（編集中は上書きしない） */
-addEventListener('storage',e=>{if(e.key===KEY&&e.newValue&&!document.querySelector('dialog[open]')){const d=clean(JSON.parse(e.newValue));if(d){db=d;render()}}});
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue&&!document.querySelector('dialog[open]')&&document.activeElement.id!=='artMemo'){const d=clean(JSON.parse(e.newValue));if(d){db=d;render()}}});
 render();
 </script>
 <script>
