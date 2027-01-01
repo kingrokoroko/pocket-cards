@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<link rel="manifest" href="../app.webmanifest">
+<meta name="theme-color" content="#0e7c86" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10141b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ポーカー戦略ノート</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#12171a; --panel:#1b2226; --panel2:#242d32; --line:#36424a;
+  --text:#eef2f1; --muted:#a3b0b5; --accent:#e9b44c; --on-accent:#201700;
+  --good:#7fcf9f; --warn:#f0a36b; --bad:#f08a86;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 system-ui,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+button.plain{background:none;border-color:transparent;color:var(--muted);padding:6px 10px}
+button.danger{color:var(--bad)}
+button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
+h1{font-size:21px;margin:0;line-height:1.3}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px}
+.seg button{border:0;background:none;color:var(--muted);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+input[type=search],.field input,.field textarea,.field select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:46px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.filters button{color:var(--muted);background:none}
+.filters button[aria-pressed=true]{color:var(--text);background:var(--panel2);border-color:var(--accent)}
+.note{background:var(--panel);border-radius:10px;padding:10px 14px 8px;margin-bottom:12px}
+.note .top{display:flex;align-items:flex-start;gap:6px}
+.note h3{flex:1;margin:9px 0 2px;font-size:18px;line-height:1.45;overflow-wrap:anywhere}
+.star{flex:none;width:44px;padding:0;border:0;background:none;font-size:24px;line-height:1;color:var(--muted);margin-right:-8px}
+.star[aria-pressed=true]{color:var(--accent)}
+.note ul{margin:4px 0 8px;padding-left:1.15em}
+.note li{margin:3px 0;overflow-wrap:anywhere}
+.note li::marker{color:var(--muted)}
+.why{margin:6px 0;color:var(--muted);font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.foot{display:flex;align-items:center;gap:4px}
+.state{margin-right:auto;font-size:16px;color:var(--muted)}
+.empty{color:var(--muted);padding:6px 0 16px;margin:0}
+.add{position:fixed;right:max(16px,calc(50vw - 304px));bottom:calc(18px + env(safe-area-inset-bottom));min-height:54px;padding:0 22px;border-radius:27px;z-index:6}
+dialog{width:min(640px,100%);max-width:none;max-height:94dvh;margin:auto auto 0;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:var(--bg);color:var(--text);padding:18px 16px calc(18px + env(safe-area-inset-bottom));overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin:0 0 12px;font-size:20px}
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;margin-bottom:4px;color:var(--muted);font-size:16px}
+.field textarea{min-height:190px;resize:vertical;line-height:1.6}
+.field textarea.short{min-height:84px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .end{margin-left:auto}
+.stack{display:grid;gap:8px}
+.stack button{text-align:left}
+.hint{color:var(--muted);font-size:16px;margin:0 0 14px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:10px;background:var(--text);color:#12171a;border-radius:10px;padding:8px 14px;z-index:9}
+dialog #toast{bottom:auto;top:16px;pointer-events:none}
+#toast button{background:none;border:0;color:#12171a;text-decoration:underline;font-weight:700;padding:4px 8px}
+#warn{background:var(--panel);border-left:4px solid var(--bad);padding:10px 12px;margin:8px 0}
+/* 配信版で注入される「一覧へ戻る」バー。上部固定バーと重ならないよう固定を外す */
+.pc-backbar{position:static!important;font-size:16px!important}
+.in-detail .pc-backbar{display:none}
+/* ポジション別 */
+.pot{font-size:16px;color:var(--muted);margin:22px 0 4px;font-weight:700}
+.mu{display:flex;align-items:center;gap:10px;width:100%;min-height:66px;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 2px}
+.mu:last-of-type{border-bottom:1px solid var(--line)}
+.mu b{font-size:20px;line-height:1.3}
+.mu small,.sub{display:block;color:var(--muted);font-size:16px;line-height:1.45}
+.mu .n{margin-left:auto;flex:none;color:var(--muted);font-size:16px}
+.detail{display:flex;align-items:center;gap:8px}
+.detail h2{flex:1;margin:0;font-size:22px;line-height:1.3}
+.sum{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0;padding-left:12px;border-left:3px solid var(--accent)}
+.cond{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:16px;margin:12px 0}
+.street{font-size:19px;margin:24px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--accent);font-size:16px}
+.mix{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--panel2);margin:10px 0 6px}
+.mix i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:16px;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+.x,.c{background:#5fae80}.s{background:#f0b39a}.m{background:#e07b5c}.l{background:#b5402f}.f{background:#6f95bd}.r{background:#d9644a}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;min-height:44px;padding:4px 14px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--muted)}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips label:has(:checked){color:var(--text);background:var(--panel2);border-color:var(--accent)}
+.chips label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.chips label{position:relative}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:0 8px}
+.grid2>*,.grid4>*{min-width:0}
+fieldset{border:0;padding:0;margin:0 0 14px;min-width:0}
+legend{padding:0;color:var(--muted);font-size:16px;margin-bottom:4px}
+.err{color:var(--bad);font-size:16px;margin:0 0 12px}
+.todo{margin:22px 0}
+.todo p{margin:0 0 8px;color:var(--muted);font-size:16px}
+@media (min-width:700px){dialog{margin:auto;border-bottom:1px solid var(--line);border-radius:14px}}
+</style>
+
+<style>
+  /* ポケットカード系は --surface / 臨床アプリ系は --panel を持つ。両方に効くよう連鎖させる */
+  .pc-backbar{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:8px;
+    padding:10px 14px;margin:0 0 4px;
+    background:var(--surface,var(--panel,#fff));border-bottom:1px solid var(--line,#dde3ec);
+    color:var(--accent,#0e7c86);font:600 14px/1.2 var(--sans,system-ui);
+    text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .pc-backbar:active{background:var(--surface-2,var(--panel2,#f5f7fa))}
+  .pc-backbar svg{flex:none}
+  @supports (padding-top: env(safe-area-inset-top)){
+    .pc-backbar{padding-top:calc(10px + env(safe-area-inset-top))}
+  }
+</style>
+</head>
+<body>
+<a class="pc-backbar" href="../index.html">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M15 18l-6-6 6-6"/>
+  </svg>ポケットカード一覧
+</a>
+
+<div class="wrap">
+  <header><h1>ポーカー戦略ノート</h1><button id="menuBtn">メニュー</button></header>
+  <div id="warn" role="alert" hidden></div>
+  <div class="bar" id="detailBar" hidden><div class="detail"><button id="backBtn" aria-label="一覧へ戻る">←</button><h2 id="muTitle"></h2><button id="muEdit">設定</button></div></div>
+  <div class="bar" id="fmtBar"><div class="seg" role="group" aria-label="ゲーム形式">
+    <button data-fmt="mtt">トーナメント</button><button data-fmt="cash">キャッシュ 6-max</button>
+  </div></div>
+  <input type="search" id="q" placeholder="傾向を検索（例：Aハイ）" aria-label="傾向を検索" autocomplete="off">
+  <div class="filters" id="filters" role="group" aria-label="絞り込み">
+    <button data-filter="all">すべて</button><button data-filter="star">★ 重要</button>
+  </div>
+  <main id="list"></main>
+</div>
+<button class="add primary" id="addBtn">＋ 戦略を書く</button>
+
+<dialog id="muDlg" aria-labelledby="muDlgTitle">
+  <form id="muForm" novalidate>
+    <h2 id="muDlgTitle"></h2>
+    <div class="grid2">
+      <label class="field"><span>自分</span><select id="mHero"></select></label>
+      <label class="field"><span>相手</span><select id="mVil"></select></label>
+      <label class="field"><span>ポット</span><select id="mPot"></select></label>
+      <label class="field"><span>有効スタック（任意）</span><input id="mStack" maxlength="20" placeholder="例：40BB" autocomplete="off"></label>
+    </div>
+    <p class="hint" id="mDesc"></p>
+    <label class="field"><span>全体の傾向（このポジションの結論）</span><textarea id="mSum" class="short"></textarea></label>
+    <label class="field"><span>分析の前提（サイズ、レーキ、ソルバーなど）</span><textarea id="mCond" class="short"></textarea></label>
+    <div class="row" id="muMove" style="margin-bottom:14px">
+      <button type="button" id="muUp">↑ 上へ</button><button type="button" id="muDown">↓ 下へ</button>
+      <button type="button" class="plain danger end" id="muDel">削除</button>
+    </div>
+    <div class="row"><button type="button" class="plain" id="muCancel">キャンセル</button><button class="primary end">保存</button></div>
+  </form>
+</dialog>
+
+<dialog id="trDlg" aria-labelledby="trTitle">
+  <form id="trForm" novalidate>
+    <h2 id="trTitle"></h2>
+    <label class="field"><span>傾向（結論を一行で）</span><input id="tTitle" maxlength="120" autocomplete="off"></label>
+    <div class="grid2">
+      <label class="field"><span>ストリート</span><select id="tStreet"></select></label>
+      <label class="field"><span>場面</span><select id="tNode"></select></label>
+    </div>
+    <fieldset><legend>ボードの分類（複数可）</legend><div class="chips" id="tBoards"></div></fieldset>
+    <fieldset><legend id="tFreqLabel">集合分析の頻度 %（任意）</legend><div class="grid4" id="tFreq"></div><div id="tMix"></div></fieldset>
+    <p class="err" id="tErr" role="alert" hidden></p>
+    <div class="grid2">
+      <label class="field"><span>自分のEQ %（任意）</span><input id="tEq" inputmode="decimal" autocomplete="off"></label>
+      <label class="field"><span>代表ボード（任意）</span><input id="tEx" maxlength="80" placeholder="例：A72r" autocomplete="off"></label>
+    </div>
+    <label class="field"><span>戦略（1行が1項目）</span><textarea id="tBody" style="min-height:140px"></textarea></label>
+    <label class="field"><span>なぜそうなるか（任意）</span><textarea id="tWhy" class="short"></textarea></label>
+    <div class="row" id="trMove" style="margin-bottom:14px">
+      <button type="button" id="trUp">↑ 上へ</button><button type="button" id="trDown">↓ 下へ</button>
+      <button type="button" class="plain danger end" id="trDel">削除</button>
+    </div>
+    <div class="row"><button type="button" class="plain" id="trCancel">キャンセル</button><button class="primary end">保存</button></div>
+  </form>
+</dialog>
+
+<dialog id="menuDlg" aria-labelledby="menuTitle">
+  <h2 id="menuTitle">メニュー</h2>
+  <div class="stack">
+    <button id="expBtn">バックアップを書き出す（JSON）</button>
+    <button id="impBtn">バックアップを読み込む</button>
+    <button id="resetBtn" class="danger">すべて最初の状態に戻す</button>
+    <button id="menuClose" class="plain" style="text-align:center">閉じる</button>
+  </div>
+  <p class="hint" style="margin:14px 0 0">内容はこの端末のブラウザ内だけに保存されます。機種変更や別の端末への移動には、書き出しと読み込みを使ってください。</p>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button hidden>元に戻す</button></div>
+
+<script>
+'use strict';
+const KEY='poker-strategy-v1', $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+/* ===== ポジション別 ===== */
+const POTS={srp:'SRP',p3:'3ベットポット',p4:'4ベットポット',limp:'リンプポット'};
+const STREETS={flop:'フロップ',turn:'ターン',river:'リバー'};
+const NODES={bet:'自分が打つか',def:'相手のベットへの対応'};
+const MIX={bet:[['x','チェック'],['s','小'],['m','中'],['l','大']],def:[['f','フォールド'],['c','コール'],['r','レイズ']]};
+const BOARDS=['Aハイ','Kハイ','Qハイ','Jハイ','Tハイ以下','ペア','モノトーン','ツートーン','レインボー','連結','ドライ'];
+const PRE=['EP','MP','HJ','CO','BTN','SB','BB'], POST=['SB','BB','EP','MP','HJ','CO','BTN'];
+const posOf=fmt=>PRE.filter(x=>x!=='HJ'||fmt==='mtt');
+/* ポジションの並びから、誰が開いて誰が3ベットしたか・IP/OOPを導く */
+function describe(m){
+  const [a,b]=PRE.indexOf(m.hero)<PRE.indexOf(m.vil)?[m.hero,m.vil]:[m.vil,m.hero];
+  const act={srp:a+'がオープン、'+b+'がコール',p3:b+'が3ベット、'+a+'がコール',p4:a+'が4ベット、'+b+'がコール',limp:a+'がリンプで参加'}[m.pot];
+  return act+'。自分は'+(POST.indexOf(m.hero)>POST.indexOf(m.vil)?'IP':'OOP');
+}
+const muName=m=>m.hero+' vs '+m.vil+(m.stack?' '+m.stack:'');
+function seedMatchups(){
+  const out=[];
+  for(const fmt of ['mtt','cash'])for(const pot of ['srp','p3'])for(const [hero,vil] of [['BB','EP'],['BB','MP'],['BTN','BB'],['SB','BB']])
+    out.push({id:[fmt,pot,hero,vil].join('-'),fmt,hero,vil,pot,stack:'',sum:'',cond:'',trends:[]});
+  return out;
+}
+const pct=x=>typeof x==='number'&&x>=0&&x<=100;
+function cleanMatchups(a){
+  if(!Array.isArray(a))return null;
+  const S=x=>typeof x==='string'?x:'',ids=new Set(),out=[];
+  for(const m of a){
+    if(!m||!S(m.id)||ids.has(m.id)||!['mtt','cash'].includes(m.fmt)||!PRE.includes(m.hero)||!PRE.includes(m.vil)||m.hero===m.vil||!Object.hasOwn(POTS,m.pot)||!Array.isArray(m.trends))return null;
+    ids.add(m.id);const tids=new Set(),trends=[];
+    for(const t of m.trends){
+      if(!t||!S(t.id)||tids.has(t.id)||!S(t.title)||!Object.hasOwn(STREETS,t.street)||!Object.hasOwn(NODES,t.node))return null;
+      tids.add(t.id);const freq={};for(const [k] of MIX[t.node])if(t.freq&&pct(t.freq[k]))freq[k]=t.freq[k];
+      trends.push({id:t.id,title:t.title,street:t.street,node:t.node,boards:BOARDS.filter(b=>Array.isArray(t.boards)&&t.boards.includes(b)),freq,eq:pct(t.eq)?t.eq:null,ex:S(t.ex),body:S(t.body),why:S(t.why),star:!!t.star,upd:S(t.upd)});
+    }
+    out.push({id:m.id,fmt:m.fmt,hero:m.hero,vil:m.vil,pot:m.pot,stack:S(m.stack),sum:S(m.sum),cond:S(m.cond),trends});
+  }
+  return out;
+}
+const seedDB=()=>({app:'poker-strategy',v:2,matchups:seedMatchups()});
+/* 読み込みデータの検証。不正なら null。v1（ポジション別が無い版）は keep か初期項目で始める */
+function clean(d,keep){
+  if(!d||d.app!=='poker-strategy'||![1,2].includes(d.v))return null;
+  const matchups=d.v===1?(keep||seedMatchups()):cleanMatchups(d.matchups);
+  return matchups&&{app:d.app,v:2,matchups};
+}
+function warn(t){$('#warn').textContent=t;$('#warn').hidden=!t}
+function load(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){warn('このブラウザでは保存できません。編集しても、閉じると消えます。');return seedDB()}
+  if(!raw)return seedDB();
+  let d=null; try{
+    const o=JSON.parse(raw);d=clean(o);
+    if(d&&o.v===1){ // 旧版のデータは別名で残す
+      localStorage.setItem(KEY+'.old',raw);
+      const own=(o.notes||[]).filter(n=>!n.draft).length;
+      if(own)warn('旧版で自分の戦略にした'+own+'件は、この版では表示されません。元のデータは別名で残してあります。');
+    }
+  }catch(e){}
+  if(d)return d;
+  try{localStorage.setItem(KEY+'.broken',raw)}catch(e){}
+  warn('保存データを読めなかったため、最初の状態を表示しています。元のデータは別名で残してあります。');
+  return seedDB();
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db));return true}
+  catch(e){warn('保存できませんでした。メニューからバックアップを書き出してください。');return false}
+}
+let db=load(), ui={fmt:'mtt',filter:'all',mu:(history.state&&history.state.mu)||null};
+try{const u=JSON.parse(localStorage.getItem(KEY+'.ui'));if(u&&['mtt','cash'].includes(u.fmt)){ui.fmt=u.fmt}}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(KEY+'.ui',JSON.stringify({fmt:ui.fmt}))}catch(e){}};
+
+function el(tag,props,...kids){const e=document.createElement(tag);for(const k in props||{}){if(k.startsWith('aria'))e.setAttribute('aria-'+k.slice(4).toLowerCase(),props[k]);else e[k]=props[k]}e.append(...kids);return e}
+const norm=s=>s.normalize('NFKC').toLowerCase();
+const today=()=>{const d=new Date();return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()};
+
+const curMu=()=>db.matchups.find(m=>m.id===ui.mu);
+function render(){
+  const m=curMu();
+  if(m)ui.fmt=m.fmt;
+  $('#detailBar').hidden=!m;document.body.classList.toggle('in-detail',!!m);
+  for(const x of ['#fmtBar','#q','#filters','header'])$(x).hidden=!!m;
+  $('#addBtn').textContent=m?'＋ 傾向を書く':'＋ ポジションを追加';
+  document.querySelectorAll('[data-fmt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fmt===ui.fmt));
+  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===ui.filter));
+  $('#list').replaceChildren(...(m?detailView(m):listView()));
+}
+function listView(){
+  const all=db.matchups.filter(m=>m.fmt===ui.fmt), q=norm($('#q').value.trim()), out=[];
+  const star=ui.filter==='star';
+  if(q||star){
+    const words=q.split(/\s+/).filter(Boolean);
+    for(const m of all)for(const t of m.trends){
+      const text=norm([muName(m),m.hero+'vs'+m.vil,POTS[m.pot],STREETS[t.street],NODES[t.node],t.boards.join(' '),t.ex,t.title,t.body,t.why].join('\n'));
+      if((!star||t.star)&&words.every(w=>text.includes(w)))out.push(trendCard(m,t,true));
+    }
+    return out.length?out:[el('p',{className:'empty',textContent:q?'「'+$('#q').value.trim()+'」に合う傾向はありません。':'★を付けた傾向はまだありません。'})];
+  }
+  for(const pot in POTS){
+    const a=all.filter(m=>m.pot===pot);if(!a.length)continue;
+    out.push(el('h2',{className:'pot',textContent:POTS[pot]}));
+    out.push(el('div',{},...a.map(m=>el('button',{className:'mu',onclick:()=>openMu(m.id)},
+      el('span',{},el('b',{textContent:muName(m)}),el('small',{textContent:describe(m)})),
+      el('span',{className:'n',textContent:m.trends.length?m.trends.length+'件':'未記入'})))));
+  }
+  return out.length?out:[el('p',{className:'empty',textContent:'ポジションがありません。下のボタンから追加してください。'})];
+}
+let listY=0;
+function openMu(id){listY=scrollY;history.pushState({mu:id},'');ui.mu=id;render();scrollTo(0,0)}
+addEventListener('popstate',e=>{ui.mu=(e.state&&e.state.mu)||null;render();scrollTo(0,ui.mu?0:listY)});
+function detailView(m){
+  $('#muTitle').textContent=muName(m);
+  const out=[el('p',{className:'sub',style:'margin:4px 0',textContent:POTS[m.pot]+'（'+(m.fmt==='mtt'?'トーナメント':'キャッシュ')+'）。'+describe(m)})];
+  if(m.sum)out.push(el('p',{className:'sum',textContent:m.sum}));
+  if(m.cond)out.push(el('p',{className:'cond',textContent:'前提：'+m.cond}));
+  if(!m.sum&&!m.cond)out.push(el('button',{textContent:'全体の傾向と前提を書く',style:'margin-top:10px',onclick:()=>openMuEdit(m)}));
+  for(const st in STREETS){
+    const a=m.trends.filter(t=>t.street===st);if(!a.length)continue;
+    out.push(el('h3',{className:'street',textContent:STREETS[st]}),...a.map(t=>trendCard(m,t)));
+  }
+  const done=new Set(m.trends.filter(t=>t.street==='flop').flatMap(t=>t.boards)), rest=BOARDS.filter(b=>!done.has(b));
+  if(rest.length)out.push(el('div',{className:'todo'},el('p',{textContent:'フロップでまだ書いていない分類（押すと書き始めます）'}),
+    el('div',{className:'chips'},...rest.map(b=>el('button',{textContent:b,onclick:()=>openTrend(null,b)})))));
+  return out;
+}
+function mixView(node,freq){
+  const a=MIX[node].filter(([k])=>freq[k]!=null);if(!a.length)return [];
+  const total=a.reduce((x,[k])=>x+freq[k],0), rest=Math.round((100-total)*10)/10;
+  return [el('div',{className:'mix',ariaHidden:true},...a.map(([k])=>{const i=el('i',{className:k});i.style.width=freq[k]+'%';return i})),
+    el('div',{className:'legend'},...a.map(([k,n])=>el('span',{},el('i',{className:k}),n+' '+freq[k]+'%')),...(rest>=1?[el('span',{style:'color:var(--muted)',textContent:'未入力 '+rest+'%'})]:[]))];
+}
+function trendCard(m,t,link){
+  const c=el('article',{className:'note'});
+  if(link)c.append(el('button',{className:'plain',style:'padding:0;color:var(--accent)',textContent:muName(m)+'（'+POTS[m.pot]+'）→',onclick:()=>openMu(m.id)}));
+  c.append(el('div',{className:'top'},el('h3',{textContent:t.title}),
+    el('button',{className:'star',textContent:t.star?'★':'☆',ariaPressed:t.star,ariaLabel:'重要',onclick:()=>{t.star=!t.star;save();render()}})));
+  if(t.boards.length||t.ex)c.append(el('div',{className:'tags'},...t.boards.map(b=>el('span',{textContent:b})),...(t.ex?[el('span',{style:'color:var(--muted)',textContent:'例 '+t.ex})]:[])));
+  const mix=mixView(t.node,t.freq);
+  c.append(el('p',{className:'sub',style:'margin:6px 0 0',textContent:(link?STREETS[t.street]+'・':'')+NODES[t.node]+(t.eq!=null?'　EQ '+t.eq+'%':'')}),...mix);
+  const lines=t.body.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(lines.length)c.append(el('ul',{},...lines.map(x=>el('li',{textContent:x}))));
+  if(t.why)c.append(el('p',{className:'why',textContent:t.why}));
+  c.append(el('div',{className:'foot'},el('span',{className:'state',textContent:t.upd}),el('button',{className:'plain',textContent:'編集',onclick:()=>{ui.trMu=m;openTrend(t)}})));
+  return c;
+}
+
+/* 編集画面の共通部品 */
+const snap=f=>JSON.stringify([...f.elements].map(e=>e.type==='checkbox'?e.checked:e.value));
+function guarded(dlg,form,cancel){
+  let base='';const close=()=>{if(snap(form)===base||confirm('保存していない変更があります。破棄しますか？'))dlg.close()};
+  cancel.onclick=close;dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
+  return ()=>{base=snap(form);dlg.showModal();dlg.scrollTop=0};
+}
+/* 同じグループの隣と入れ替える */
+function swap(arr,item,same,dir){
+  const g=arr.filter(same),o=g[g.indexOf(item)+dir];if(!o)return false;
+  const i=arr.indexOf(item),j=arr.indexOf(o);arr[i]=o;arr[j]=item;return true;
+}
+const edge=(arr,item,same,up,down)=>{const g=arr.filter(same),i=g.indexOf(item);up.disabled=i<=0;down.disabled=i===g.length-1};
+const opts=(sel,pairs)=>sel.replaceChildren(...pairs.map(([value,textContent])=>el('option',{value,textContent})));
+
+/* ポジションの編集 */
+let eMu=null;const showMu=guarded($('#muDlg'),$('#muForm'),$('#muCancel'));
+const sameMu=x=>x.fmt===eMu.fmt&&x.pot===eMu.pot;
+function muDesc(){
+  const h=$('#mHero').value,v=$('#mVil').value;
+  $('#mDesc').textContent=h===v?'自分と相手には別のポジションを選んでください。':describe({hero:h,vil:v,pot:$('#mPot').value})+'。';
+  $('#mDesc').style.color=h===v?'var(--bad)':'';return h!==v;
+}
+['#mHero','#mVil','#mPot'].forEach(x=>$(x).onchange=muDesc);
+function openMuEdit(m){
+  eMu=m;$('#muDlgTitle').textContent=m?'ポジションの設定':'ポジションを追加';
+  const ps=posOf(ui.fmt);if(m)[m.hero,m.vil].forEach(x=>{if(!ps.includes(x))ps.push(x)});
+  opts($('#mHero'),ps.map(x=>[x,x]));opts($('#mVil'),ps.map(x=>[x,x]));opts($('#mPot'),Object.entries(POTS));
+  const v=m||{hero:'BB',vil:'BTN',pot:'srp',stack:'',sum:'',cond:''};
+  $('#mHero').value=v.hero;$('#mVil').value=v.vil;$('#mPot').value=v.pot;$('#mStack').value=v.stack;$('#mSum').value=v.sum;$('#mCond').value=v.cond;
+  $('#muMove').hidden=!m;if(m)edge(db.matchups,m,sameMu,$('#muUp'),$('#muDown'));
+  muDesc();showMu();
+}
+$('#muEdit').onclick=()=>openMuEdit(curMu());
+$('#muForm').onsubmit=e=>{
+  e.preventDefault();if(!muDesc()){$('#mVil').focus();return}
+  const v={hero:$('#mHero').value,vil:$('#mVil').value,pot:$('#mPot').value,stack:$('#mStack').value.trim(),sum:$('#mSum').value.trim(),cond:$('#mCond').value.trim()};
+  const dup=db.matchups.find(x=>x!==eMu&&x.fmt===ui.fmt&&x.hero===v.hero&&x.vil===v.vil&&x.pot===v.pot&&x.stack===v.stack);
+  if(dup){$('#mDesc').textContent='同じ項目がすでにあります。スタックを変えると別の項目として作れます。';$('#mDesc').style.color='var(--bad)';$('#mStack').focus();return}
+  let id=null;
+  if(eMu)Object.assign(eMu,v);else{id=uid();db.matchups.push({id,fmt:ui.fmt,...v,trends:[]});$('#q').value='';ui.filter='all'}
+  const ok=save();$('#muDlg').close();if(id)openMu(id);else render();if(ok)toast('保存しました');
+};
+const moveMu=d=>{if(swap(db.matchups,eMu,sameMu,d)){save();render();edge(db.matchups,eMu,sameMu,$('#muUp'),$('#muDown'));toast(d<0?'1つ上へ動かしました':'1つ下へ動かしました')}};
+$('#muUp').onclick=()=>moveMu(-1);$('#muDown').onclick=()=>moveMu(1);
+$('#muDel').onclick=()=>{
+  const m=eMu,i=db.matchups.indexOf(m);if(m.trends.length&&!confirm(muName(m)+' と、中の傾向'+m.trends.length+'件を削除しますか？'))return;
+  db.matchups.splice(i,1);save();$('#muDlg').close();render();if(history.state&&history.state.mu===m.id)history.back();
+  toast('削除しました',()=>db.matchups.splice(i,0,m));
+};
+
+/* 傾向の編集 */
+let eTr=null,eTrMu=null;const showTr=guarded($('#trDlg'),$('#trForm'),$('#trCancel'));
+const sameTr=x=>x.street===eTr.street;
+opts($('#tStreet'),Object.entries(STREETS));opts($('#tNode'),Object.entries(NODES));
+$('#tBoards').append(...BOARDS.map(b=>el('label',{},el('input',{type:'checkbox',value:b}),b)));
+/* 全角数字と%も受け付ける。空欄はnull、不正はNaN */
+function num(v){v=v.normalize('NFKC').replace('%','').trim();if(!v)return null;const n=Number(v);return pct(n)?n:NaN}
+function freqInputs(node,freq){
+  $('#tFreqLabel').textContent='集合分析の頻度 %（任意）'+(node==='bet'?'　小：ポットの40%まで／中：80%まで／大：それ以上':'');
+  $('#tFreq').style.gridTemplateColumns='repeat('+MIX[node].length+',1fr)';
+  $('#tFreq').replaceChildren(...MIX[node].map(([k,n])=>el('label',{className:'field',style:'margin-bottom:0'},el('span',{textContent:n}),el('input',{id:'f_'+k,inputMode:'decimal',autocomplete:'off',value:freq[k]!=null?freq[k]:'',oninput:readFreq}))));
+}
+function readFreq(){
+  const node=$('#tNode').value,freq={};let bad='';
+  for(const [k] of MIX[node]){const n=num($('#f_'+k).value);if(Number.isNaN(n))bad='頻度は0〜100の数字で入力してください。';else if(n!==null)freq[k]=n}
+  const sum=Object.values(freq).reduce((a,b)=>a+b,0);
+  if(!bad&&sum>101)bad='頻度の合計が'+Math.round(sum*10)/10+'%です。100%以内にしてください。';
+  if(!bad&&Number.isNaN(num($('#tEq').value)))bad='EQは0〜100の数字で入力してください。';
+  $('#tErr').textContent=bad;$('#tErr').hidden=!bad;$('#tMix').replaceChildren(...(bad?[]:mixView(node,freq)));
+  return bad?null:freq;
+}
+$('#tEq').oninput=readFreq;$('#tNode').onchange=()=>{freqInputs($('#tNode').value,{});readFreq()};
+function openTrend(t,board){
+  eTr=t;eTrMu=t?ui.trMu:curMu();
+  $('#trTitle').textContent=(t?'傾向を編集':'傾向を書く')+'：'+muName(eTrMu);
+  const v=t||{title:'',street:'flop',node:POST.indexOf(eTrMu.hero)>POST.indexOf(eTrMu.vil)||eTrMu.pot==='p3'&&PRE.indexOf(eTrMu.hero)>PRE.indexOf(eTrMu.vil)||eTrMu.pot==='srp'&&PRE.indexOf(eTrMu.hero)<PRE.indexOf(eTrMu.vil)?'bet':'def',boards:board?[board]:[],freq:{},eq:null,ex:'',body:'',why:''};
+  if($('#tTitle').oninput)$('#tTitle').oninput();
+  $('#tTitle').value=v.title;$('#tStreet').value=v.street;$('#tNode').value=v.node;
+  document.querySelectorAll('#tBoards input').forEach(i=>i.checked=v.boards.includes(i.value));
+  freqInputs(v.node,v.freq);$('#tEq').value=v.eq!=null?v.eq:'';$('#tEx').value=v.ex;$('#tBody').value=v.body;$('#tWhy').value=v.why;
+  $('#trMove').hidden=!t;if(t)edge(eTrMu.trends,t,sameTr,$('#trUp'),$('#trDown'));
+  readFreq();showTr();
+}
+$('#trForm').onsubmit=e=>{
+  e.preventDefault();
+  const title=$('#tTitle').value.trim();if(!title){alertField($('#tTitle'),'傾向を一行で入力してください');$('#tTitle').focus();return}
+  const freq=readFreq();if(!freq){$('#tErr').scrollIntoView({block:'center'});return}
+  const v={title,street:$('#tStreet').value,node:$('#tNode').value,boards:[...document.querySelectorAll('#tBoards :checked')].map(i=>i.value),freq,eq:num($('#tEq').value),ex:$('#tEx').value.trim(),body:$('#tBody').value.trim(),why:$('#tWhy').value.trim(),upd:today()};
+  if(eTr)Object.assign(eTr,v);else eTrMu.trends.push({id:uid(),star:false,...v});
+  const ok=save();$('#trDlg').close();render();if(ok)toast('保存しました');
+};
+const moveTr=d=>{if(swap(eTrMu.trends,eTr,sameTr,d)){save();render();edge(eTrMu.trends,eTr,sameTr,$('#trUp'),$('#trDown'));toast(d<0?'1つ上へ動かしました':'1つ下へ動かしました')}};
+$('#trUp').onclick=()=>moveTr(-1);$('#trDown').onclick=()=>moveTr(1);
+$('#trDel').onclick=()=>{const a=eTrMu.trends,t=eTr,i=a.indexOf(t);a.splice(i,1);save();$('#trDlg').close();render();toast('削除しました',()=>a.splice(i,0,t))};
+
+let tTimer;
+function toast(msg,undo){
+  const t=$('#toast');(document.querySelector('dialog[open]')||document.body).append(t); // 開いたdialogの裏に隠れないように
+  const b=t.querySelector('button');t.querySelector('span').textContent=msg;b.hidden=!undo;
+  b.onclick=()=>{undo();save();render();t.hidden=true};
+  t.hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>t.hidden=true,undo?7000:3000);
+}
+
+function alertField(f,msg){const old=f.placeholder;f.setAttribute('aria-invalid','true');f.style.borderColor='var(--bad)';f.placeholder=msg;f.oninput=()=>{f.style.borderColor='';f.removeAttribute('aria-invalid');f.placeholder=old;f.oninput=null}}
+
+/* メニュー */
+$('#menuBtn').onclick=()=>$('#menuDlg').showModal();
+$('#menuClose').onclick=()=>$('#menuDlg').close();
+$('#expBtn').onclick=()=>{
+  const u=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));
+  const a=el('a',{href:u,download:'poker-strategy-'+today().replace(/\//g,'-')+'.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  $('#menuDlg').close();
+};
+function replaceAll(d,msg){const old=db;db=d;save();render();$('#menuDlg').close();toast(msg,()=>{db=old})}
+$('#impBtn').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d=null;try{d=clean(JSON.parse(await f.text()),db.matchups)}catch(x){}
+  if(!d){alert('このファイルは読み込めません。このアプリで書き出したJSONを選んでください。');return}
+  if(confirm('今の内容を、ファイルの内容（傾向'+d.matchups.reduce((a,m)=>a+m.trends.length,0)+'件）に置き換えますか？'))replaceAll(d,'読み込みました');
+};
+$('#resetBtn').onclick=()=>{if(confirm('書いた傾向がすべて消えて最初の状態に戻ります。よろしいですか？'))replaceAll(seedDB(),'最初の状態に戻しました')};
+
+document.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{ui.fmt=b.dataset.fmt;saveUI();render();scrollTo(0,0)});
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{ui.filter=b.dataset.filter;render()});
+$('#q').oninput=render;
+$('#addBtn').onclick=()=>curMu()?openTrend(null):openMuEdit(null);
+$('#backBtn').onclick=()=>{if(history.state&&history.state.mu)history.back();else{ui.mu=null;render()}};
+/* 別タブでの編集を取り込む（編集中は上書きしない） */
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue&&!document.querySelector('dialog[open]')){const d=clean(JSON.parse(e.newValue));if(d){db=d;render()}}});
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  addEventListener('load', function () {
+    navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
